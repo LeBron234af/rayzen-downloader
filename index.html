@@ -1,611 +1,277 @@
-<!doctype html>
+<!DOCTYPE html>
 <html lang="fa" dir="rtl">
 <head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-  <meta name="theme-color" content="#11172a">
-  <title>RayZen Search & Download</title>
-    <style>
-    :root{color-scheme:dark;--bg:#101526;--panel:#181f35;--panel-2:#202945;--line:#2d3858;--text:#f3f5ff;--muted:#a9b2cc;--accent:#80e0c1;--blue:#96b5ff;--warning:#ffd080;--danger:#ffaaa6}
-    *{box-sizing:border-box}body{margin:0;background:radial-gradient(80% 45% at 50% 0%,#28385d 0%,var(--bg) 68%);font-family:system-ui,-apple-system,"Segoe UI",sans-serif;color:var(--text);min-height:100vh;padding:calc(18px + env(safe-area-inset-top)) 16px calc(28px + env(safe-area-inset-bottom))}
-    .wrap{max-width:620px;margin:0 auto}.top{display:flex;align-items:center;gap:12px;margin:4px 0 20px}.mark{width:44px;height:44px;border-radius:15px;background:linear-gradient(145deg,#90f0ce,#6c9fff);display:grid;place-items:center;color:#11172a;font-weight:900;font-size:20px;box-shadow:0 8px 24px #6ea5ff33}.brand{flex:1}.brand strong{display:block;font-size:18px;letter-spacing:.2px}.brand small{color:var(--muted)}button,input,select{font:inherit}button{cursor:pointer}.lang{background:transparent;border:1px solid var(--line);color:var(--text);border-radius:12px;padding:8px 12px}
-    .card{background:linear-gradient(160deg,#1a223b,#151c30);border:1px solid var(--line);border-radius:20px;padding:18px;margin:14px 0;box-shadow:0 14px 38px #05091455}.card h1,.card h2{margin:0 0 7px;font-size:19px}.sub{color:var(--muted);line-height:1.65;font-size:13px;margin:0 0 15px}.tabs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px;margin:14px 0}.tab{border:1px solid var(--line);background:#11182a;color:var(--muted);border-radius:13px;padding:10px 5px;font-size:12px;min-height:44px}.tab.active{border-color:#82ddc4;background:#1e3a3a;color:#dffff5;box-shadow:inset 0 0 0 1px #82ddc433}.row{display:flex;gap:8px}.field{width:100%;min-width:0;border:1px solid var(--line);background:#10172a;color:var(--text);border-radius:13px;padding:13px 14px;outline:none}.field:focus{border-color:var(--blue)}.primary{border:0;border-radius:13px;background:linear-gradient(135deg,#8ce6ca,#8badff);color:#101526;font-weight:800;padding:0 16px;min-width:92px}.primary:disabled{opacity:.45;cursor:not-allowed}.status{color:var(--muted);font-size:13px;line-height:1.6;margin-top:11px;min-height:20px}.status.warn{color:var(--warning)}.status.err{color:var(--danger)}.results{display:grid;gap:10px;margin-top:14px}.result{border:1px solid var(--line);background:#11182a;border-radius:15px;padding:13px}.result h3{font-size:14px;margin:0 0 6px;line-height:1.5}.result p{font-size:12px;color:var(--muted);line-height:1.55;margin:0 0 10px}.actions{display:flex;flex-wrap:wrap;gap:8px}.linkbtn,.usebtn{display:inline-flex;align-items:center;justify-content:center;text-decoration:none;border:1px solid #52628a;background:#1b2743;color:#dfe7ff;border-radius:11px;padding:8px 11px;font-size:12px}.usebtn{border-color:#417d70;background:#173832;color:#d5fff1}.download{border-top:1px solid var(--line);margin-top:17px;padding-top:16px}.download-grid{display:grid;grid-template-columns:1fr 145px;gap:8px;margin-top:11px}.select{border:1px solid var(--line);background:#10172a;color:var(--text);border-radius:13px;padding:12px 10px}.wide{width:100%;min-height:46px;margin-top:9px}.note{border:1px solid #544930;background:#292517;color:#ead8aa;border-radius:13px;padding:11px 12px;font-size:12px;line-height:1.65;margin-top:14px}.google-box{margin-top:14px;background:white;border-radius:13px;padding:10px;color:#202124;overflow:hidden}.google-box[hidden]{display:none}.footer{color:#8590aa;text-align:center;font-size:11px;line-height:1.7;padding:8px 14px 0}.spinner{display:inline-block;width:14px;height:14px;border:2px solid #697697;border-top-color:var(--accent);border-radius:50%;animation:spin .8s linear infinite;vertical-align:-2px;margin-inline-end:6px}@keyframes spin{to{transform:rotate(360deg)}}
-    @media(max-width:390px){.card{padding:15px}.tabs{gap:5px}.tab{font-size:11px}.download-grid{grid-template-columns:1fr 128px}.row{gap:6px}.primary{min-width:78px;padding:0 10px}}
-  </style>
-  <style>
-    .tab,.lang,.primary,.linkbtn,.usebtn{backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);border:1px solid rgba(210,225,255,.24);box-shadow:inset 0 1px 0 rgba(255,255,255,.13),0 8px 22px rgba(2,8,24,.25);transition:transform .18s ease,border-color .18s ease,background .18s ease,box-shadow .18s ease}
-    .tab{background:linear-gradient(135deg,rgba(127,157,215,.16),rgba(54,72,112,.12));color:#dce6ff}
-    .tab.active{background:linear-gradient(135deg,rgba(112,222,192,.28),rgba(105,153,255,.2));border-color:rgba(145,240,218,.62);box-shadow:inset 0 1px 0 rgba(255,255,255,.2),0 0 20px rgba(112,222,192,.12)}
-    .lang{background:linear-gradient(135deg,rgba(145,175,235,.18),rgba(255,255,255,.06))}
-    .primary{background:linear-gradient(135deg,rgba(140,230,202,.78),rgba(139,173,255,.76));border-color:rgba(235,255,255,.56);color:#101526}
-    .linkbtn,.usebtn{background:linear-gradient(135deg,rgba(116,153,221,.24),rgba(69,91,145,.18));border-color:rgba(184,204,255,.34)}
-    .usebtn{background:linear-gradient(135deg,rgba(98,217,180,.25),rgba(55,141,126,.18));border-color:rgba(130,221,196,.5)}
-    .tab:hover,.lang:hover,.primary:hover:not(:disabled),.linkbtn:hover,.usebtn:hover{transform:translateY(-1px);border-color:rgba(210,235,255,.68);box-shadow:inset 0 1px 0 rgba(255,255,255,.2),0 11px 26px rgba(3,9,27,.34)}
-    @media(prefers-reduced-motion:reduce){.tab,.lang,.primary,.linkbtn,.usebtn{transition:none}}
-    .hub-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px;margin:12px 0 2px}.hub-wide{grid-column:1/-1}
-    .hub-button{min-height:48px;padding:10px;border-radius:14px;color:var(--text);border:1px solid rgba(210,225,255,.25);background:linear-gradient(135deg,rgba(127,157,215,.2),rgba(54,72,112,.11));backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);box-shadow:inset 0 1px 0 rgba(255,255,255,.14),0 8px 22px rgba(2,8,24,.24);transition:transform .18s ease,border-color .18s ease,background .18s ease}
-    .hub-button:hover{transform:translateY(-1px);border-color:rgba(145,240,218,.58);background:linear-gradient(135deg,rgba(112,222,192,.23),rgba(105,153,255,.18))}
-    .hub-panel{margin-top:15px;padding:14px;border:1px solid rgba(210,225,255,.22);border-radius:16px;background:linear-gradient(145deg,rgba(39,53,86,.72),rgba(21,29,49,.72));backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);box-shadow:inset 0 1px 0 rgba(255,255,255,.1)}
-    .hub-panel[hidden]{display:none}.hub-panel h3{margin:0 0 8px;font-size:15px}.hub-items{display:grid;gap:9px}
-    .glass-dialog{width:min(560px,calc(100% - 24px));max-height:calc(100% - 30px);padding:0;border:0;background:transparent;color:var(--text);overflow:visible}
-    .glass-dialog::backdrop{background:rgba(4,8,20,.76);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px)}
-    .help-panel{padding:20px;border:1px solid rgba(220,235,255,.25);border-radius:22px;background:linear-gradient(150deg,rgba(44,60,96,.9),rgba(20,27,47,.92));backdrop-filter:blur(22px);-webkit-backdrop-filter:blur(22px);box-shadow:inset 0 1px 0 rgba(255,255,255,.16),0 22px 70px rgba(0,0,0,.45)}
-    .help-body{white-space:pre-line;color:#dce4fa;line-height:1.85;font-size:13px;max-height:60vh;overflow:auto}
-    .hub-button:focus-visible,.tab:focus-visible,.lang:focus-visible,.primary:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
-    @media(max-width:390px){.hub-grid{gap:7px}.hub-button{font-size:12px;padding:8px}.help-panel{padding:16px}}
-  </style>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>RayZen Downloader</title>
+<script src="https://telegram.org/js/telegram-web-app.js"></script>
+<style>
+:root{--bg:var(--tg-theme-bg-color,#fff);--text:var(--tg-theme-text-color,#111);--hint:var(--tg-theme-hint-color,#888);--btn:var(--tg-theme-button-color,#2481cc);--btntext:var(--tg-theme-button-text-color,#fff);--sec:var(--tg-theme-secondary-bg-color,#f0f0f0)}
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:var(--bg);color:var(--text);font-family:system-ui,-apple-system,"Segoe UI",Tahoma,sans-serif;padding:14px;max-width:640px;margin:0 auto}
+header{display:flex;align-items:center;gap:10px;margin-bottom:14px}
+.logo{width:46px;height:46px;border-radius:12px;background:linear-gradient(135deg,#2481cc,#7b5cff);display:flex;align-items:center;justify-content:center;flex:none}
+h1{font-size:19px} .sub{font-size:12px;color:var(--hint)}
+.searchrow{display:flex;gap:8px;margin-bottom:12px}
+input[type=text],input[type=url]{flex:1;padding:12px;border:1px solid var(--hint);border-radius:12px;background:var(--sec);color:var(--text);font-size:15px;outline:none;min-width:0}
+button{border:0;border-radius:12px;padding:11px 14px;background:var(--btn);color:var(--btntext);font-size:14px;cursor:pointer}
+button.ghost{background:var(--sec);color:var(--text)}
+button:active{opacity:.75}
+.tabs{display:flex;gap:6px;margin-bottom:12px;flex-wrap:wrap}
+.tab{flex:1;padding:10px 4px;border-radius:10px;background:var(--sec);color:var(--text);font-size:13px;text-align:center;cursor:pointer;border:2px solid transparent}
+.tab.on{border-color:var(--btn);font-weight:700}
+.tiles{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:14px}
+.chips{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0}
+.chip{background:var(--sec);border:2px solid transparent;border-radius:999px;padding:8px 14px;cursor:pointer;font-size:13px;font-weight:600}
+.chip.on{border-color:var(--acc);color:var(--acc)}
+.tile{background:var(--sec);border:2px solid transparent;border-radius:14px;padding:12px 4px;text-align:center;cursor:pointer;font-size:12px}
+.tile svg{width:26px;height:26px;margin-bottom:5px}
+.tile.on{border-color:var(--btn);font-weight:700}
+.card{display:flex;gap:10px;background:var(--sec);border-radius:14px;padding:10px;margin-bottom:10px;align-items:flex-start}
+.num{font-size:18px;font-weight:800;color:var(--acc);flex:none;min-width:26px;text-align:center;padding-top:4px}
+.card img{width:56px;height:56px;border-radius:12px;object-fit:cover;flex:none;background:#ddd}
+.card .thumb{width:96px;height:56px;border-radius:10px}
+.card h3{font-size:14px;margin-bottom:3px}
+.meta{font-size:11px;color:var(--hint);line-height:1.7}
+.desc{font-size:12px;color:var(--hint);margin-top:3px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.actions{display:flex;gap:6px;margin-top:7px;flex-wrap:wrap}
+.actions button,.actions a{padding:7px 10px;font-size:12px;border-radius:9px;background:var(--btn);color:var(--btntext);text-decoration:none}
+.actions .ghost{background:var(--bg);color:var(--text)}
+.state{text-align:center;color:var(--hint);padding:26px 10px;font-size:14px;line-height:2}
+.spinner{width:30px;height:30px;border:3px solid var(--sec);border-top-color:var(--btn);border-radius:50%;margin:0 auto 10px;animation:sp 1s linear infinite}
+@keyframes sp{to{transform:rotate(360deg)}}
+.guide{background:var(--sec);border-radius:14px;padding:14px;margin-top:16px;font-size:13px;line-height:2}
+.guide h2{font-size:15px;margin-bottom:6px}
+.more{width:100%;margin:6px 0 14px}
+.langbtn{margin-inline-start:auto}
+.toast{position:fixed;bottom:18px;left:50%;transform:translateX(-50%);background:#222;color:#fff;padding:10px 18px;border-radius:20px;font-size:13px;opacity:0;transition:opacity .3s;pointer-events:none;max-width:90%;text-align:center}
+.toast.show{opacity:.95}
+</style>
 </head>
 <body>
-  <div class="wrap">
-    <header class="top">
-      <img class="mark" alt="RayZen" src="data:image/jpeg;base64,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" style="object-fit:cover">
-      <div class="brand"><strong>RayZen</strong><small data-i18n="subtitle">جستجو و دانلود رسانه</small></div>
-      <button class="lang" id="helpButton" type="button" data-i18n="helpButton">راهنما</button>
-      <button class="lang" id="languageButton" type="button" aria-label="Change language">EN</button>
-    </header>
+<header>
+  <div class="logo"><svg width="26" height="26" viewBox="0 0 24 24" fill="#fff"><path d="M12 3v10.6l3.6-3.6 1.4 1.4L12 16.4 7 11.4l1.4-1.4L12 13.6V3zM5 19h14v2H5z"/></svg></div>
+  <div><h1 id="t_title">دانلودر ری‌زن</h1><div class="sub" id="t_sub">برنامه، بازی، آهنگ و ویدیو</div></div>
+  <button class="ghost langbtn" id="langBtn">EN</button>
+</header>
 
-    <main>
-      <section class="card">
-        <h1 data-i18n="searchTitle">جستجو</h1>
-        <p class="sub" data-i18n="searchIntro">مقصد را انتخاب کن، عبارت را بنویس و جستجو را باز کن.</p>
-        <div class="tabs" role="group" aria-label="Sections" id="homeTabs">
-          <button class="tab" data-home="download" type="button" data-i18n="homeDownload">📥 دانلود</button>
-          <button class="tab active" data-home="apps" type="button" data-i18n="homeApps">📱 برنامه‌ها</button>
-          <button class="tab" data-home="youtube" type="button" data-i18n="homeYoutube">▶️ یوتیوب</button>
-          <button class="tab" data-home="film" type="button" data-i18n="homeFilm">🎬 فیلم و ویدیو</button>
-          <button class="tab" data-home="song" type="button" data-i18n="homeSong">🎵 آهنگ</button>
-          <button class="tab" data-home="all" type="button" data-i18n="homeAll">🔍 جستجوی همه</button>
-          <button class="tab" data-home="web" type="button" data-i18n="homeWeb">🌐 جستجوی وب</button>
-          <button class="tab" data-home="queue" type="button" data-i18n="homeQueue">📜 صف دانلود</button>
-          <button class="tab" data-home="favorites" type="button" data-i18n="homeFav">⭐ علاقه‌مندی‌ها</button>
-          <button class="tab" data-home="settings" type="button" data-i18n="homeSettings">⚙️ تنظیمات</button>
-        </div>
-        <div class="tabs" role="group" aria-label="Search destination">
-          <button class="tab active" data-mode="google" type="button" data-i18n="googleTab">وب Google</button>
-          <button class="tab" data-mode="web" type="button" data-i18n="webTab">🔍 جستجوی وب</button>
-          <button class="tab" data-mode="youtube" type="button" data-i18n="youtubeTab">YouTube</button>
-          <button class="tab" data-mode="instagram" type="button" data-i18n="instagramTab">Instagram</button>
-          <button class="tab" data-mode="x" type="button" data-i18n="xTab">X</button>
-          <button class="tab" data-mode="facebook" type="button" data-i18n="facebookTab">Facebook</button>
-          <button class="tab" data-mode="soundcloud" type="button" data-i18n="soundcloudTab">SoundCloud</button>
-          <button class="tab" data-mode="vimeo" type="button" data-i18n="vimeoTab">Vimeo</button>
-          <button class="tab" data-mode="apps" type="button" data-i18n="appsTab">برنامه‌ها</button>
-          <button class="tab" data-mode="myket" type="button" data-i18n="myketTab">مایکت</button>
-          <button class="tab" data-mode="bazaar" type="button" data-i18n="bazaarTab">کافه‌بازار</button>
-          <button class="tab" data-mode="fdroid" type="button" data-i18n="fdroidTab">F-Droid</button>
-          <button class="tab" data-mode="apkmirror" type="button" data-i18n="apkmirrorTab">APKMirror</button>
-          <button class="tab" data-mode="farsroid" type="button" data-i18n="farsroidTab">فارسروید</button>
-          <button class="tab" data-mode="gameeroid" type="button" data-i18n="gameeroidTab">GameeRoid</button>
-          <button class="tab" data-mode="apkpure" type="button" data-i18n="apkpureTab">APKPure</button>
-          <button class="tab" data-mode="uptodown" type="button" data-i18n="uptodownTab">Uptodown</button>
-          <button class="tab" data-mode="aptoide" type="button" data-i18n="aptoideTab">Aptoide</button>
-          <button class="tab" data-mode="apkcombo" type="button" data-i18n="apkcomboTab">APKCombo</button>
-        </div>
-        <div id="downloadHub" hidden>
-          <h2 id="hubBreadcrumb">📥 دانلود</h2>
-          <div class="hub-grid">
-            <button class="hub-button hub-wide" type="button" data-src="apps" data-i18n="srcPlay">📥 دانلود از گوگل‌پلی</button>
-            <button class="hub-button hub-wide" type="button" data-src="all" data-i18n="homeAll">🔍 جستجوی همه</button>
-            <button class="hub-button hub-wide" type="button" data-src="web" data-i18n="homeWeb">🌐 جستجوی وب</button>
-            <button class="hub-button" type="button" data-src="bazaar" data-i18n="srcBazaar">بازار</button>
-            <button class="hub-button" type="button" data-src="farsroid" data-i18n="srcFarsroid">فارسروید</button>
-            <button class="hub-button" type="button" data-src="myket" data-i18n="srcMyket">مایکت</button>
-            <button class="hub-button" type="button" data-src="others" data-i18n="srcOthers">🌐 سایت‌های دیگر</button>
-            <button class="hub-button" type="button" data-src="film" data-i18n="srcFilm">🎬 دانلود ویدیو</button>
-            <button class="hub-button" type="button" data-src="song" data-i18n="srcSong">🎵 دانلود آهنگ</button>
-            <button class="hub-button" type="button" data-src="link" data-i18n="srcLink">📨 دانلود با لینک</button>
-            <button class="hub-button" type="button" data-src="youtube" data-i18n="srcYoutube">▶️ یوتیوب</button>
-            <button class="hub-button" type="button" data-src="spotify">🎧 اسپاتیفای</button>
-            <button class="hub-button" type="button" data-src="apple">🍎 اپل موزیک</button>
-            <button class="hub-button" type="button" data-src="soundcloud">☁️ ساندکلاد</button>
-            <button class="hub-button" type="button" data-src="msstore">🪟 مایکروسافت استور</button>
-          </div>
-          <div class="hub-grid" id="otherSites" hidden>
-            <button class="hub-button" type="button" data-src="apkcombo">APKCombo</button>
-            <button class="hub-button" type="button" data-src="apkpure">APKPure</button>
-            <button class="hub-button" type="button" data-src="apkmirror">APKMirror</button>
-            <button class="hub-button" type="button" data-src="uptodown">Uptodown</button>
-            <button class="hub-button" type="button" data-src="aptoide">Aptoide</button>
-            <button class="hub-button" type="button" data-src="fdroid">F-Droid</button>
-            <button class="hub-button" type="button" data-src="9apps">9Apps</button>
-            <button class="hub-button" type="button" data-src="apkfab">APKFab</button>
-            <button class="hub-button" type="button" data-src="apk4fun">APK4Fun</button>
-          </div>
-          <button class="linkbtn" id="hubBack" type="button" data-i18n="backBtn">🔙 برگشت</button>
-        </div>
-        <form class="row" id="searchForm">
-          <input class="field" id="searchQuery" maxlength="160" autocomplete="off" placeholder="مثلاً: آموزش زبان انگلیسی" data-i18n-placeholder="searchPlaceholder" required>
-          <button class="primary" id="searchButton" type="submit" data-i18n="searchButton">جستجو</button>
-        </form>
-        <div class="status" id="searchStatus" role="status" aria-live="polite"></div>
-        <div class="results" id="results"></div>
-        <div class="google-box" id="googleElement" hidden></div>
-      </section>
+<div class="searchrow">
+  <input type="text" id="q" placeholder="نام برنامه، بازی، آهنگ یا ویدیو…">
+  <button id="goBtn">🔍 جستجو</button>
+</div>
 
-      <section class="card">
-        <h2 data-i18n="quickTitle">گزینه‌های سریع</h2>
-        <p class="sub" data-i18n="quickIntro">میانبرها و سابقهٔ همین دستگاه.</p>
-        <div class="hub-grid">
-          <button class="hub-button" type="button" data-hub="mostDownloaded" data-i18n="mostDownloaded">پُردانلودترین‌ها</button>
-          <button class="hub-button" type="button" data-hub="popular" data-i18n="mostPopular">محبوب‌ترین‌ها</button>
-          <button class="hub-button" type="button" data-hub="history" data-i18n="downloadHistory">سابقهٔ دانلود</button>
-          <button class="hub-button" type="button" data-hub="web" data-i18n="webSearchShortcut">جستجوی وب</button>
-          <button class="hub-button" type="button" data-hub="play" data-i18n="playSearchShortcut">Google Play</button>
-          <button class="hub-button" id="ownerButton" type="button" data-hub="owner" data-i18n="ownerSectionButton" hidden>ویژهٔ مالک</button>
-        </div>
-        <div class="hub-panel" id="hubPanel" hidden>
-          <h3 id="hubTitle"></h3>
-          <p class="sub" id="hubMessage"></p>
-          <div class="hub-items" id="hubItems"></div>
-          <button class="linkbtn" id="clearHistoryButton" type="button" data-i18n="clearHistory" hidden>پاک‌کردن سابقه</button>
-        </div>
-      </section>
+<div class="tabs" id="tabs">
+  <div class="tab on" data-cat="app">📱 برنامه</div>
+  <div class="tab" data-cat="game">🎮 بازی</div>
+  <div class="tab" data-cat="song">🎵 آهنگ</div>
+  <div class="tab" data-cat="video">🎬 ویدیو</div>
+</div>
 
-      <section class="card">
-        <h2 data-i18n="downloadTitle">دانلود با ربات RayZen</h2>
-        <p class="sub" data-i18n="downloadIntro">پیوند رسانه را وارد کن، کیفیت یا MP3 را انتخاب کن؛ ربات دانلود و پیشرفت را در گفت‌وگوی تلگرام انجام می‌دهد.</p>
-        <form id="downloadForm">
-          <input class="field" id="mediaUrl" type="url" inputmode="url" autocomplete="url" placeholder="https://…" data-i18n-placeholder="urlPlaceholder" required>
-          <div class="download-grid">
-            <label class="sub" for="quality" data-i18n="qualityLabel">کیفیت / فرمت</label>
-            <select class="select" id="quality">
-              <option value="best" data-i18n="bestQuality">بهترین کیفیت</option>
-              <option value="720">720p</option>
-              <option value="480">480p</option>
-              <option value="360">360p</option>
-              <option value="audio" data-i18n="mp3">فقط صدا (MP3)</option>
-            </select>
-          </div>
-          <button class="primary wide" id="downloadButton" type="submit" data-i18n="downloadButton">ارسال به ربات برای دانلود</button>
-        </form>
-        <div class="status" id="downloadStatus" role="status" aria-live="polite"></div>
-        <div class="note" data-i18n="downloadNote">دانلود رسانه از YouTube، Instagram، TikTok، X، Facebook، SoundCloud و Vimeo به پشتیبانی yt-dlp وابسته است. برنامه‌ها از گوگل‌پلی، بازار، مایکت، فارسروید و سایت‌های دانلود دریافت می‌شوند.</div>
-      </section>
-      <dialog class="glass-dialog" id="helpDialog" aria-labelledby="helpTitle">
-        <section class="help-panel">
-          <h2 id="helpTitle" data-i18n="helpTitle">راهنمای کامل</h2>
-          <p class="help-body" data-i18n="helpBody"></p>
-          <button class="primary wide" id="closeHelpButton" type="button" data-i18n="closeHelp">بستن</button>
-        </section>
-      </dialog>
-    </main>
-    <footer class="footer"><div data-i18n="pilotsFooter"></div><div data-i18n="footer">جستجوی Google از API رسمیِ پیکربندی‌شده، Search Element رسمی یا پیوند مستقیم استفاده می‌کند؛ صفحهٔ نتایج scrape نمی‌شود.</div></footer>
+<div class="chips" id="sections"></div>
+<div class="tiles" id="tiles"></div>
+
+<div id="results"></div>
+<button class="ghost more" id="moreBtn" style="display:none">⬇️ نتایج بیشتر</button>
+
+<div class="searchrow" style="margin-top:14px">
+  <input type="url" id="linkInput" placeholder="لینک مستقیم (یوتیوب، اینستاگرام، ایکس…)">
+  <button id="linkBtn">📥 دانلود لینک</button>
+</div>
+
+<div class="guide">
+  <h2>📖 راهنما</h2>
+  <div>
+    ۱. دسته را انتخاب کن: برنامه، بازی، آهنگ یا ویدیو.<br>
+    ۲. منبع را انتخاب کن یا روی «همه منابع» بگذار.<br>
+    ۳. نام را بنویس و جستجو کن؛ نتیجه‌ها با عکس و حجم می‌آیند.<br>
+    ۴. روی «دانلود» بزن؛ فایل در چت ربات برایت ارسال می‌شود.<br>
+    ۵. فایل‌های بالای ۵۰۰ مگ با لینک مستقیم داده می‌شوند.<br>
+    ۶. لینک ویدیو یا آهنگ را هم می‌توانی مستقیم بچسبانی.
   </div>
+</div>
 
-  <script async src="https://telegram.org/js/telegram-web-app.js?65"></script>
-  <script>
-    (() => {
-      let tg = window.Telegram && window.Telegram.WebApp;
-      if (!tg) { const _tgWait = setInterval(() => { if (window.Telegram && window.Telegram.WebApp) { tg = window.Telegram.WebApp; clearInterval(_tgWait); try { tg.ready(); tg.expand(); } catch {} } }, 120); setTimeout(() => clearInterval(_tgWait), 4000); }
-      const API_BASE = (location.hostname.endsWith("github.io") || location.hostname.includes("cloudfront.net")) ? "https://miracle-olympics-brush-soldier.trycloudflare.com" : "";
-      const apiUrl = (p) => API_BASE + p;
-      if (tg) { tg.ready(); tg.expand();
-        // BackButton: visible on sub-pages, hidden on home; hardware back uses it.
-        window.__rzBack = () => {
-          const others = document.getElementById("otherSites");
-          if (others && !others.hidden) { others.hidden = true; document.getElementById("hubBreadcrumb").textContent = text("homeDownload"); return; }
-          const hub = document.getElementById("downloadHub");
-          if (hub && !hub.hidden) {
-            hub.hidden = true;
-            document.querySelectorAll("[data-home]").forEach(b => b.classList.toggle("active", b.dataset.home === "apps"));
-            tg.BackButton.hide();
-            return;
-          }
-          tg.close();
-        };
-        tg.BackButton.onClick(window.__rzBack);
-        tg.BackButton.hide();
-        window.__rzShowBack = () => tg.BackButton.show();
-        const tp = tg.themeParams || {};
-        const rootStyle = document.documentElement.style;
-        if (tp.bg_color) rootStyle.setProperty("--bg", tp.bg_color);
-        if (tp.text_color) rootStyle.setProperty("--text", tp.text_color);
-        if (tp.hint_color) rootStyle.setProperty("--muted", tp.hint_color);
-        if (tp.button_color) rootStyle.setProperty("--accent", tp.button_color);
-      }
-      const dict = {
-        fa: {
-          subtitle:"جستجو و دانلود رسانه", searchTitle:"جستجو", searchIntro:"مقصد را انتخاب کن، عبارت را بنویس و جستجو را باز کن.",
-          helpButton:"راهنما", quickTitle:"گزینه‌های سریع", quickIntro:"میانبرها و سابقهٔ همین دستگاه.", mostDownloaded:"پُردانلودترین‌ها", mostPopular:"محبوب‌ترین‌ها", downloadHistory:"سابقهٔ دانلود", webSearchShortcut:"جستجوی وب", playSearchShortcut:"جستجوی Google Play", clearHistory:"پاک‌کردن سابقه",
-          homeDownload:"📥 دانلود", srcPlay:"📥 دانلود از گوگل‌پلی", srcFarsroid:"فارسروید", srcBazaar:"بازار", srcMyket:"مایکت", srcOthers:"🌐 سایت‌های دیگر", srcSong:"🎵 دانلود آهنگ", srcFilm:"🎬 دانلود ویدیو", srcYoutube:"▶️ یوتیوب", srcLink:"📨 دانلود با لینک", backBtn:"🔙 برگشت", homeApps:"📱 برنامه‌ها", homeYoutube:"▶️ یوتیوب", homeFilm:"🎬 فیلم و ویدیو", homeSong:"🎵 آهنگ", homeAll:"🔍 جستجوی همه", homeWeb:"🌐 جستجوی وب", homeQueue:"📜 صف دانلود", homeFav:"⭐ علاقه‌مندی‌ها", homeSettings:"⚙️ تنظیمات", playDl:"📥 دانلود از گوگل‌پلی", tgDl:"📨 ارسال از تلگرام", bazaarDl:"📥 دانلود از بازار", myketDl:"📥 دانلود از مایکت", farsroidDl:"📥 دانلود از فارسروید", favBtn:"⭐ علاقه‌مندی", moreBtn:"نمایش بیشتر", pilotsFooter:"🤖 ربات‌های پایلوت: @hossein778bot · @hossein12y3bot · @misshjbot · @rayzenpilot4bot · @yusefi57bot · @rayzen6bot · 🎵 موزیک @hossein788bot · 📣 کانال @mzsic2", groupApps:"📱 برنامه‌ها", groupMedia:"🎵 ویدیو و آهنگ", groupWeb:"🌐 وب", favEmpty:"هنوز علاقه‌مندی‌ای نیست.", favSaved:"⭐ ذخیره شد.",
-          googleTab:"وب Google", webTab:"🔍 جستجوی وب", downloadApk:"📥 دانلود APK", downloadThis:"📥 دانلود با ربات", youtubeTab:"YouTube", instagramTab:"Instagram", xTab:"X", facebookTab:"Facebook", soundcloudTab:"SoundCloud", vimeoTab:"Vimeo", appsTab:"Google Play", myketTab:"مایکت", bazaarTab:"کافه‌بازار", fdroidTab:"F-Droid", apkmirrorTab:"APKMirror", farsroidTab:"فارسروید", gameeroidTab:"GameeRoid", apkpureTab:"APKPure", uptodownTab:"Uptodown", aptoideTab:"Aptoide", apkcomboTab:"APKCombo", searchPlaceholder:"مثلاً: آموزش زبان انگلیسی", searchButton:"جستجو",
-          downloadTitle:"دانلود با ربات RayZen", downloadIntro:"پیوند رسانه را وارد کن، کیفیت یا MP3 را انتخاب کن؛ ربات دانلود و پیشرفت را در گفت‌وگوی تلگرام انجام می‌دهد.",
-          urlPlaceholder:"https://…", qualityLabel:"کیفیت / فرمت", bestQuality:"بهترین کیفیت", mp3:"فقط صدا (MP3)", downloadButton:"ارسال به ربات برای دانلود",
-          downloadNote:"دانلود رسانه از YouTube، Instagram، TikTok، X، Facebook، SoundCloud و Vimeo به پشتیبانی yt-dlp وابسته است؛ ممکن است پشتیبانی سایت‌ها تغییر کند یا بعضی پیوندها به ورود نیاز داشته باشند. برنامه‌ها از گوگل‌پلی، بازار، مایکت، فارسروید و سایت‌های دانلود با زنجیرهٔ خودکار دریافت می‌شوند.",
-          footer:"جستجوی Google از API رسمیِ پیکربندی‌شده، Search Element رسمی یا پیوند مستقیم استفاده می‌کند؛ صفحهٔ نتایج scrape نمی‌شود.",
-          searching:"در حال جستجو…", openGoogle:"بازکردن جستجوی Google", openYoutube:"بازکردن نتایج YouTube", openX:"جستجو در X", openFacebook:"جستجو در Facebook", openSoundcloud:"جستجو در SoundCloud", openVimeo:"جستجو در Vimeo", openApps:"بازکردن Google Play", openMyket:"جستجو در مایکت", openBazaar:"جستجو در کافه‌بازار", openFdroid:"جستجو در F-Droid", openApkMirror:"جستجو در APKMirror", openFarsroid:"جستجو در فارسروید", openGameeroid:"جستجو در GameeRoid", openApkPure:"جستجو در APKPure", openUptodown:"جستجو در Uptodown", openAptoide:"جستجو در Aptoide", openApkCombo:"جستجو در APKCombo", noResults:"نتیجه‌ای برنگشت.",
-          googleApiError:"نمایش نتیجهٔ درون‌برنامه‌ای آماده نیست؛ پیوند امن جستجوی Google را باز کن.", useForDownload:"استفاده برای دانلود", resultLink:"بازکردن نتیجه", cseLoadFailed:"Search Element گوگل بارگذاری نشد؛ جستجوی مستقیم را باز کن.",
-          mediaProgress:"درخواست ارسال شد؛ Mini App بسته می‌شود و پیشرفت دانلود در گفت‌وگوی ربات نمایش داده می‌شود.",
-          needKeyboard:"برای تحویل دانلود، Mini App را از دکمهٔ Reply Keyboard داخل گفت‌وگوی خصوصی ربات باز کن. این پنجره برای جستجو باز شده است.",
-          needTelegram:"برای دانلود، این صفحه را از Mini App تلگرام باز کن.", badUrl:"یک پیوند HTTPS معتبر از پلتفرم رسانه‌ای پشتیبانی‌شده وارد کن.",
-          googleEngine:"نتایج این بخش تابع دامنه‌هایی است که در موتور جستجوی Google تنظیم شده‌اند.",
-          useResultHint:"نتیجهٔ رسانه‌ای را می‌توانی به بخش دانلود منتقل کنی.",
-          rankingsUnavailable:"برای فهرست واقعی پُردانلودترین‌ها و محبوب‌ترین‌ها به API آمار زنده نیاز است؛ هنوز منبع رتبه‌بندی به پروژه وصل نشده است.", historyHint:"این فهرست فقط درخواست‌هایی را نشان می‌دهد که از همین مرورگر به ربات فرستاده شده‌اند؛ تکمیل دانلود را تأیید نمی‌کند.", emptyHistory:"هنوز در این دستگاه درخواست دانلودی ثبت نشده است.", historyFormat:"فرمت درخواستی", requestedAt:"زمان درخواست", ownerSectionButton:"بخش ویژهٔ مالک", ownerPanelTitle:"ویژهٔ مالک", ownerPanelNote:"کنترل‌های واقعی مالک با بررسی شناسه در گفت‌وگوی خصوصی ربات محافظت می‌شوند. برای آمار، باز/بستن ربات و پاک‌کردن کش، پنل امن ربات را باز کن.", openOwnerPanel:"بازکردن پنل امن مالک در ربات", ownerDenied:"این بخش فقط برای مالک اصلی است.", localOnlyNote:"نتایج فقط پیوند جستجوی سایت رسمی را باز می‌کنند و در این Mini App ذخیره یا واکشی نمی‌شوند؛ APK/XAPK محلی یا از ربات دریافت نمی‌شود.", historyStorageError:"ذخیرهٔ محلی در این مرورگر در دسترس نیست؛ درخواست ارسال شد اما سابقه نگه‌داری نشد.", historyCleared:"سابقهٔ محلی پاک شد.",
-          helpTitle:"راهنمای کامل RayZen", closeHelp:"بستن راهنما", helpBody:"۱) جستجو: مقصدی مانند وب Google، YouTube، Google Play، X، Facebook، SoundCloud یا Vimeo را انتخاب و عبارت را جستجو کن. جستجو در شبکه‌های اجتماعی در صفحهٔ رسمی همان سرویس باز می‌شود و ممکن است ورود بخواهد.\n۲) دانلود: پیوند HTTPS رسانهٔ پشتیبانی‌شده را وارد کن، کیفیت ویدیو یا MP3 را انتخاب کن و از Mini App که از دکمهٔ ربات در گفت‌وگوی خصوصی باز شده، درخواست را بفرست. پیشرفت و فایل در چت ربات نمایش داده می‌شوند.\n۳) سابقه: سابقهٔ این دستگاه درخواست‌های ارسال‌شده را به‌صورت محلی نگه می‌دارد؛ اطلاعات با حساب‌های دیگر همگام نیست و موفقیت دانلود را ثابت نمی‌کند.\n۴) منابع برنامه: Google Play، مایکت، کافه‌بازار، F-Droid، APKMirror، فارسروید و GameeRoid برای جستجو و بازکردن پیوندند؛ APK/XAPK دریافت نمی‌شود.\n۵) محدودیت‌ها: استخراج رسانه به پشتیبانی فعلی yt-dlp وابسته است و ممکن است تغییر کند؛ برخی لینک‌ها به ورود یا کوکی نیاز دارند. فهرست‌های محبوب/پُردانلود تا اتصال منبع آمار واقعی در دسترس نیستند.\n۶) مالک: دکمهٔ ویژه فقط برای شناسهٔ مالک نمایش داده می‌شود؛ کنترل‌ها در چت خصوصی ربات دوباره بررسی می‌شوند.",
-        },
-        en: {
-          subtitle:"Media search & download", searchTitle:"Search", searchIntro:"Choose a destination, enter a phrase, and open its search.",
-          helpButton:"Help", quickTitle:"Quick actions", quickIntro:"Shortcuts and history from this device.", mostDownloaded:"Most downloaded", mostPopular:"Most popular", downloadHistory:"Download history", webSearchShortcut:"Web search", playSearchShortcut:"Google Play search", clearHistory:"Clear history",
-          homeDownload:"📥 Download", srcPlay:"📥 Download from Google Play", srcFarsroid:"Farsroid", srcBazaar:"Bazaar", srcMyket:"Myket", srcOthers:"🌐 Other sites", srcSong:"🎵 Download song", srcFilm:"🎬 Download video", srcYoutube:"▶️ YouTube", srcLink:"📨 Download by link", backBtn:"🔙 Back", homeApps:"📱 Apps", homeYoutube:"▶️ YouTube", homeFilm:"🎬 Film & video", homeSong:"🎵 Songs", homeAll:"🔍 Search everything", homeWeb:"🌐 Web search", homeQueue:"📜 Download queue", homeFav:"⭐ Favorites", homeSettings:"⚙️ Settings", playDl:"📥 Download from Google Play", tgDl:"📨 Send from Telegram", bazaarDl:"📥 Download from Bazaar", myketDl:"📥 Download from Myket", farsroidDl:"📥 Download from Farsroid", favBtn:"⭐ Favorite", moreBtn:"Show more", pilotsFooter:"🤖 Pilot bots: @hossein778bot · @hossein12y3bot · @misshjbot · @rayzenpilot4bot · @yusefi57bot · @rayzen6bot · 🎵 Music @hossein788bot · 📣 Channel @mzsic2", groupApps:"📱 Apps", groupMedia:"🎵 Video & songs", groupWeb:"🌐 Web", favEmpty:"No favorites yet.", favSaved:"⭐ Saved.",
-          googleTab:"Google web", webTab:"🔍 Web search", downloadApk:"📥 Download APK", downloadThis:"📥 Download with bot", youtubeTab:"YouTube", instagramTab:"Instagram", xTab:"X", facebookTab:"Facebook", soundcloudTab:"SoundCloud", vimeoTab:"Vimeo", appsTab:"Google Play", myketTab:"Myket", bazaarTab:"Cafe Bazaar", fdroidTab:"F-Droid", apkmirrorTab:"APKMirror", farsroidTab:"Farsroid", gameeroidTab:"GameeRoid", apkpureTab:"APKPure", uptodownTab:"Uptodown", aptoideTab:"Aptoide", apkcomboTab:"APKCombo", searchPlaceholder:"For example: learn English", searchButton:"Search",
-          downloadTitle:"Download with RayZen bot", downloadIntro:"Enter a media link, choose quality or MP3, and the bot will download it and show progress in Telegram chat.",
-          urlPlaceholder:"https://…", qualityLabel:"Quality / format", bestQuality:"Best quality", mp3:"Audio only (MP3)", downloadButton:"Send to bot to download",
-          downloadNote:"Media downloads from YouTube, Instagram, TikTok, X, Facebook, SoundCloud and Vimeo depend on yt-dlp support; site support can change and some links may require sign-in. Apps are fetched from Google Play, Bazaar, Myket, Farsroid and download sites via the automatic chain.",
-          footer:"Google search uses a configured official API, the official Search Element, or a direct link; result pages are not scraped.",
-          searching:"Searching…", openGoogle:"Open Google search", openYoutube:"Open YouTube results", openX:"Search X", openFacebook:"Search Facebook", openSoundcloud:"Search SoundCloud", openVimeo:"Search Vimeo", openApps:"Open Google Play", openMyket:"Search Myket", openBazaar:"Search Cafe Bazaar", openFdroid:"Search F-Droid", openApkMirror:"Search APKMirror", openFarsroid:"Search Farsroid", openGameeroid:"Search GameeRoid", openApkPure:"Search APKPure", openUptodown:"Search Uptodown", openAptoide:"Search Aptoide", openApkCombo:"Search APKCombo", noResults:"No results returned.",
-          googleApiError:"In-app results are not configured; open the safe Google search link.", useForDownload:"Use for download", resultLink:"Open result", cseLoadFailed:"Google Search Element did not load; open direct search.",
-          mediaProgress:"Request sent; the Mini App will close and download progress will appear in the bot chat.",
-          needKeyboard:"To hand off a download, open the Mini App from the bot's private-chat Reply Keyboard button. This window was opened for search.",
-          needTelegram:"To download, open this page as a Telegram Mini App.", badUrl:"Enter a valid HTTPS link from a supported media platform.",
-          googleEngine:"Results are limited to the domains configured in this Google Search Engine.",
-          useResultHint:"You can move a supported media result to the download form.",
-          rankingsUnavailable:"Real most-downloaded and most-popular lists need a live statistics API; no ranking data source is connected yet.", historyHint:"This list only records download requests sent to the bot from this browser; it does not confirm completion.", emptyHistory:"No download requests have been recorded on this device yet.", historyFormat:"Requested format", requestedAt:"Requested", ownerSectionButton:"Owner section", ownerPanelTitle:"Owner only", ownerPanelNote:"Owner controls are rechecked in the bot's private chat. Open the secure bot panel for stats, open/close controls, and cache clearing.", openOwnerPanel:"Open secure owner panel in bot", ownerDenied:"This section is only for the primary owner.", localOnlyNote:"These results only open the official site's search link; this Mini App does not fetch or store them. APK/XAPK files are not obtained locally or by the bot.", historyStorageError:"Local browser storage is unavailable; the request was sent but was not saved in history.", historyCleared:"Local history cleared.",
-          helpTitle:"RayZen guide", closeHelp:"Close guide", helpBody:"1) Search: choose Google web, YouTube, Google Play, X, Facebook, SoundCloud, or Vimeo, then enter a phrase. Social searches open on the official service and may require sign-in.\n2) Download: enter an HTTPS link from a supported media source, choose video quality or MP3, and submit from the Mini App opened by the bot's private-chat button. Progress and files appear in the bot chat.\n3) History: this device stores submitted requests locally; it is not synced across accounts and does not prove a download completed.\n4) App sources: Google Play, Myket, Cafe Bazaar, F-Droid, APKMirror, Farsroid, and GameeRoid are search/open-link destinations; APK/XAPK files are not fetched.\n5) Limits: media extraction depends on current yt-dlp support, which can change; some links need sign-in or cookies. Popular/most-downloaded lists are unavailable until a real statistics source is connected.\n6) Owner: the owner button is shown only for the owner ID; sensitive controls are checked again in the bot's private chat.",
-        }
-      };
-      const params = new URLSearchParams(location.search);
-      const HISTORY_KEY = "rayzen-download-history-v1";
-      const OWNER_ID = 8359550232;
-      function readHistory() { try { const raw = localStorage.getItem(HISTORY_KEY); const list = raw ? JSON.parse(raw) : []; return Array.isArray(list) ? list.slice(0,50) : []; } catch { return []; } }
-      function writeHistory(list) { try { localStorage.setItem(HISTORY_KEY, JSON.stringify(list.slice(0,50))); return true; } catch { return false; } }
-      function rememberRequest(item) { const list = readHistory(); list.unshift(item); return writeHistory(list); }
-      const userLang = tg && tg.initDataUnsafe && tg.initDataUnsafe.user && tg.initDataUnsafe.user.language_code;
-      let lang = params.get("lang") === "en" || (!params.has("lang") && userLang && !userLang.startsWith("fa")) ? "en" : "fa";
-      let mode = ["google","web","youtube","instagram","x","facebook","soundcloud","vimeo","apps","myket","bazaar","fdroid","apkmirror","farsroid","gameeroid","apkpure","uptodown","aptoide","apkcombo"].includes(params.get("mode")) ? params.get("mode") : "google";
-      const source = params.get("source") || "";
-      const searchInput = document.getElementById("searchQuery");
-      const searchStatus = document.getElementById("searchStatus");
-      const downloadStatus = document.getElementById("downloadStatus");
-      const results = document.getElementById("results");
-      const googleElement = document.getElementById("googleElement");
-      const downloadButton = document.getElementById("downloadButton");
+<div class="toast" id="toast"></div>
 
-      function text(key) { return dict[lang][key] || dict.fa[key] || key; }
-      function localize() {
-        document.documentElement.lang = lang;
-        document.documentElement.dir = lang === "fa" ? "rtl" : "ltr";
-        document.querySelectorAll("[data-i18n]").forEach(el => { el.textContent = text(el.dataset.i18n); });
-        document.querySelectorAll("[data-i18n-placeholder]").forEach(el => { el.placeholder = text(el.dataset.i18nPlaceholder); });
-        document.getElementById("languageButton").textContent = lang === "fa" ? "EN" : "فا";
-        document.querySelectorAll(".tab").forEach(btn => btn.classList.toggle("active", btn.dataset.mode === mode));
-      }
-      document.getElementById("languageButton").addEventListener("click", () => { lang = lang === "fa" ? "en" : "fa"; localize(); });
-      function status(node, message, kind="") { node.textContent = message; node.className = "status" + (kind ? " " + kind : ""); }
-      function googleUrl(q) { return "https://www.google.com/search?" + new URLSearchParams({q}).toString(); }
-      function safeHttp(raw) {
-        try { const u = new URL(raw); return (u.protocol === "https:" || u.protocol === "http:") && !u.username && !u.password ? u : null; }
-        catch { return null; }
-      }
-      function supportedMediaHost(host) {
-        const h = host.toLowerCase();
-        return ["youtube.com","youtu.be","youtube-nocookie.com","instagram.com","tiktok.com","x.com","twitter.com","facebook.com","fb.watch","soundcloud.com","vimeo.com"]
-          .some(domain => h === domain || h.endsWith("." + domain));
-      }
-      function openExternal(url) {
-        if (tg && typeof tg.openLink === "function") tg.openLink(url);
-        else window.open(url, "_blank", "noopener,noreferrer");
-      }
-      function addLink(container, url, label, kind="linkbtn") {
-        const a = document.createElement("a"); a.href = url; a.rel = "noopener noreferrer"; a.className = kind; a.textContent = label;
-        a.addEventListener("click", event => { event.preventDefault(); openExternal(url); }); container.appendChild(a);
-      }
-      function renderFallback(url, label, note="") {
-        results.replaceChildren(); googleElement.hidden = true; googleElement.replaceChildren();
-        const card = document.createElement("article"); card.className = "result";
-        const p = document.createElement("p"); p.textContent = note; card.appendChild(p);
-        const actions = document.createElement("div"); actions.className = "actions"; addLink(actions, url, label); card.appendChild(actions); results.appendChild(card);
-      }
-      function renderApiResults(items, query) {
-        results.replaceChildren(); googleElement.hidden = true; googleElement.replaceChildren();
-        if (!items.length) { status(searchStatus, text("noResults")); renderFallback(googleUrl(query), text("openGoogle")); return; }
-        status(searchStatus, "");
-        for (const item of items) {
-          const target = safeHttp(item.url);
-          if (!target) continue;
-          const card = document.createElement("article"); card.className = "result";
-          const title = document.createElement("h3"); title.textContent = item.title || target.hostname; card.appendChild(title);
-          const snippet = document.createElement("p"); snippet.textContent = item.snippet || ""; card.appendChild(snippet);
-          const actions = document.createElement("div"); actions.className = "actions";
-          addLink(actions, target.href, text("resultLink"));
-          if (supportedMediaHost(target.hostname)) {
-            const use = document.createElement("button"); use.type = "button"; use.className = "usebtn"; use.textContent = text("useForDownload");
-            use.addEventListener("click", () => {
-              document.getElementById("mediaUrl").value = target.href;
-              status(downloadStatus, text("useResultHint"));
-              document.getElementById("downloadForm").scrollIntoView({behavior:"smooth", block:"center"});
-            });
-            actions.appendChild(use);
-          }
-          card.appendChild(actions); results.appendChild(card);
-        }
-      }
-      function renderSearchElement(cseId, query) {
-        renderFallback(googleUrl(query), text("openGoogle"), text("googleEngine"));
-      }
-      async function googleSearch(query) {
-        results.replaceChildren(); googleElement.hidden = true; googleElement.replaceChildren();
-        status(searchStatus, text("searching"));
-        try {
-          const response = await fetch(apiUrl("/api/google"), {method:"POST",headers:{"Content-Type":"text/plain"},body:JSON.stringify({query})});
-          const data = await response.json();
-          if (data.mode === "results") { renderApiResults(Array.isArray(data.results) ? data.results : [], query); return; }
-          if (data.mode === "element" && data.googleCseId) { renderSearchElement(data.googleCseId, query); return; }
-          renderFallback(data.searchUrl || googleUrl(query), text("openGoogle"), text("googleApiError"));
-        } catch {
-          renderFallback(googleUrl(query), text("openGoogle"), text("googleApiError"));
-        }
-      }
-      const PKG_RE = /^[a-zA-Z][a-zA-Z0-9_]*(\.[a-zA-Z][a-zA-Z0-9_]*)+$/;
-      function playPackageFromUrl(raw) {
-        try { const u = new URL(raw); if (u.hostname === "play.google.com") { const id = u.searchParams.get("id") || ""; return PKG_RE.test(id) ? id : ""; } } catch {}
-        return "";
-      }
-      function sendToBot(payload, statusNode) {
-        if (!canSendToBot) { status(statusNode || downloadStatus, tg ? text("needKeyboard") : text("needTelegram"), "warn"); return false; }
-        try { tg.sendData(JSON.stringify(payload)); status(statusNode || downloadStatus, text("mediaProgress")); return true; }
-        catch { status(statusNode || downloadStatus, text("needKeyboard"), "warn"); return false; }
-      }
-      function resultCard(titleText, bodyText) {
-        const card = document.createElement("article"); card.className = "result";
-        const title = document.createElement("h3"); title.textContent = titleText; card.appendChild(title);
-        if (bodyText) { const p = document.createElement("p"); p.textContent = bodyText; card.appendChild(p); }
-        const actions = document.createElement("div"); actions.className = "actions"; card.appendChild(actions);
-        return {card, actions};
-      }
-      function addBotButton(actions, label, payload) {
-        const btn = document.createElement("button"); btn.type = "button"; btn.className = "usebtn"; btn.textContent = label;
-        btn.disabled = !canSendToBot;
-        btn.addEventListener("click", () => sendToBot(payload, searchStatus));
-        actions.appendChild(btn);
-      }
-      function renderVideoResults(items, query) {
-        results.replaceChildren(); googleElement.hidden = true; googleElement.replaceChildren();
-        if (!items.length) { status(searchStatus, text("noResults")); renderFallback("https://www.youtube.com/results?" + new URLSearchParams({search_query:query}).toString(), text("openYoutube")); return; }
-        status(searchStatus, "");
-        for (const item of items) {
-          if (!/^[A-Za-z0-9_-]{11}$/.test(item.videoId || "")) continue;
-          const meta = [item.channel, item.duration].filter(Boolean).join(" · ");
-          const {card, actions} = resultCard(item.title || item.videoId, meta);
-          addLink(actions, item.url || ("https://www.youtube.com/watch?v=" + item.videoId), text("resultLink"));
-          addBotButton(actions, text("downloadThis"), {action:"video", videoId:item.videoId, title:item.title || ""});
-          results.appendChild(card);
-        }
-      }
-      function renderAppResults(items, query) {
-        results.replaceChildren(); googleElement.hidden = true; googleElement.replaceChildren();
-        if (!items.length) { status(searchStatus, text("noResults")); renderFallback("https://play.google.com/store/search?" + new URLSearchParams({q:query,c:"apps"}).toString(), text("openApps")); return; }
-        status(searchStatus, "");
-        for (const item of items) {
-          if (!PKG_RE.test(item.package || "")) continue;
-          const {card, actions} = resultCard(item.title || item.package, item.package);
-          addBotButton(actions, text("playDl"), {action:"apk", package:item.package, source:"play"});
-          addBotButton(actions, text("tgDl"), {action:"apk", package:item.package, source:"telegram"});
-          addBotButton(actions, text("bazaarDl"), {action:"apk", package:item.package, source:"bazaar"});
-          addBotButton(actions, text("myketDl"), {action:"apk", package:item.package, source:"myket"});
-          addBotButton(actions, text("farsroidDl"), {action:"apk", package:item.package, source:"farsroid"});
-          const fav = document.createElement("button"); fav.type = "button"; fav.className = "usebtn"; fav.textContent = text("favBtn");
-          fav.addEventListener("click", () => { saveFavorite(item); status(searchStatus, text("favSaved")); });
-          actions.appendChild(fav);
-          addLink(actions, "https://play.google.com/store/apps/details?id=" + encodeURIComponent(item.package), text("resultLink"));
-          results.appendChild(card);
-        }
-      }
-      function renderWebResults(items, query) {
-        results.replaceChildren(); googleElement.hidden = true; googleElement.replaceChildren();
-        if (!items.length) { status(searchStatus, text("noResults")); renderFallback(googleUrl(query), text("openGoogle")); return; }
-        status(searchStatus, "");
-        for (const item of items) {
-          const target = safeHttp(item.url);
-          if (!target) continue;
-          const {card, actions} = resultCard(item.title || target.hostname, (item.snippet || "") + (item.domain ? "\n🌐 " + item.domain : ""));
-          addLink(actions, target.href, text("resultLink"));
-          const pkg = playPackageFromUrl(target.href);
-          if (pkg) addBotButton(actions, text("downloadApk"), {action:"apk", package:pkg});
-          else if (supportedMediaHost(target.hostname)) addBotButton(actions, text("downloadThis"), {action:"web", url:target.href});
-          results.appendChild(card);
-        }
-      }
-      function renderAppResultsInto(items) { const keep = [...results.children]; renderAppResults(items, ""); const fresh = [...results.children]; results.replaceChildren(...keep, ...fresh); }
-      function renderVideoResultsInto(items) { const keep = [...results.children]; renderVideoResults(items); const fresh = [...results.children]; results.replaceChildren(...keep, ...fresh); }
-      function renderWebResultsInto(items) { const keep = [...results.children]; renderWebResults(items, ""); const fresh = [...results.children]; results.replaceChildren(...keep, ...fresh); }
-      async function workerSearch(endpoint, query, renderer, fallbackUrl, fallbackLabel) {
-        results.replaceChildren(); googleElement.hidden = true; googleElement.replaceChildren();
-        status(searchStatus, text("searching"));
-        try {
-          const response = await fetch(endpoint, {method:"POST",headers:{"Content-Type":"text/plain"},body:JSON.stringify({query})});
-          const data = await response.json();
-          if (data.mode === "results") { renderer(Array.isArray(data.results) ? data.results : [], query); return; }
-          renderFallback(data.searchUrl || fallbackUrl, fallbackLabel, text("googleApiError"));
-        } catch {
-          if (sendToBot({action:"search", mode: endpoint.includes("youtube") ? "youtube" : endpoint.includes("apps") ? "apps" : "web", query}, searchStatus)) {
-            status(searchStatus, text("mediaProgress"));
-            return;
-          }
-          renderFallback(fallbackUrl, fallbackLabel, text("googleApiError"));
-        }
-      }
-      function saveFavorite(item) {
-        try {
-          const list = JSON.parse(localStorage.getItem("rz_favs") || "[]");
-          if (!list.some(f => f.package === item.package)) list.unshift({package:item.package, title:item.title || item.package});
-          localStorage.setItem("rz_favs", JSON.stringify(list.slice(0, 50)));
-        } catch {}
-      }
-      function renderFavorites() {
-        results.replaceChildren(); googleElement.hidden = true;
-        let list = [];
-        try { list = JSON.parse(localStorage.getItem("rz_favs") || "[]"); } catch {}
-        if (!list.length) { status(searchStatus, text("favEmpty")); return; }
-        status(searchStatus, "");
-        for (const item of list) {
-          const {card, actions} = resultCard(item.title, item.package);
-          addBotButton(actions, text("playDl"), {action:"apk", package:item.package, source:"play"});
-          addBotButton(actions, text("tgDl"), {action:"apk", package:item.package, source:"telegram"});
-          results.appendChild(card);
-        }
-      }
-      async function searchAll(query) {
-        results.replaceChildren(); googleElement.hidden = true;
-        status(searchStatus, text("searching"));
-        const call = async (endpoint) => {
-          try {
-            const response = await fetch(endpoint, {method:"POST",headers:{"Content-Type":"text/plain"},body:JSON.stringify({query})});
-            const data = await response.json();
-            return Array.isArray(data.results) ? data.results : [];
-          } catch { return []; }
-        };
-        const [apps, videos, web] = await Promise.all([call(apiUrl("/api/apps")), call(apiUrl("/api/youtube")), call(apiUrl("/api/web"))]);
-        status(searchStatus, "");
-        const heading = (label) => { const h = document.createElement("h3"); h.textContent = label; results.appendChild(h); };
-        if (apps.length) { heading(text("groupApps")); renderAppResultsInto(apps); }
-        if (videos.length) { heading(text("groupMedia")); renderVideoResultsInto(videos); }
-        if (web.length) { heading(text("groupWeb")); renderWebResultsInto(web); }
-        if (!apps.length && !videos.length && !web.length) status(searchStatus, text("noResults"));
-      }
-      function runSearch(query) {
-        const clean = query.trim();
-        if (!clean) return;
-        if (clean.length > 160) { status(searchStatus, lang === "fa" ? "حداکثر ۱۶۰ نویسه وارد کن." : "Use at most 160 characters.", "err"); return; }
-        status(searchStatus, ""); results.replaceChildren(); googleElement.hidden = true; googleElement.replaceChildren();
-        if (mode === "all") { searchAll(clean); return; }
-        if (mode === "google") { googleSearch(clean); return; }
-        if (["spotify","apple","soundcloud","msstore"].includes(mode)) { if (sendToBot({action:"search", mode, query: clean}, searchStatus)) { status(searchStatus, text("mediaProgress")); } return; }
-        if (mode === "web") { workerSearch(apiUrl("/api/web"), clean, renderWebResults, googleUrl(clean), text("openGoogle")); return; }
-        if (mode === "youtube") { workerSearch(apiUrl("/api/youtube"), clean, renderVideoResults, "https://www.youtube.com/results?" + new URLSearchParams({search_query:clean}).toString(), text("openYoutube")); return; }
-        if (mode === "apps" || mode === "apkcombo") { workerSearch(apiUrl("/api/apps"), clean, renderAppResults, "https://play.google.com/store/search?" + new URLSearchParams({q:clean,c:"apps"}).toString(), text("openApps")); return; }
-        let url, label, note = "";
-        if (mode === "youtube") {
-          url = "https://www.youtube.com/results?" + new URLSearchParams({search_query:clean}).toString();
-          label = text("openYoutube");
-          note = lang === "fa" ? "پس از انتخاب ویدیو، پیوند آن را در بخش دانلود وارد کن." : "After choosing a video, paste its URL into the download section.";
-        } else if (mode === "instagram") {
-          url = "https://www.instagram.com/explore/search/keyword/?" + new URLSearchParams({q:clean}).toString();
-          label = "Instagram";
-          note = lang === "fa" ? "جستجو در اینستاگرام باز می‌شود؛ برای دانلود، لینک پست یا ریل را در بخش دانلود وارد کن." : "Opens Instagram search; to download, paste a post or reel link into the download section.";
-        } else if (mode === "x") {
-          url = "https://x.com/search?" + new URLSearchParams({q:clean}).toString();
-          label = text("openX");
-          note = lang === "fa" ? "جستجو در X باز می‌شود؛ نمایش نتیجه‌ها ممکن است به ورود حساب نیاز داشته باشد." : "Opens X search; viewing results may require sign-in.";
-        } else if (mode === "facebook") {
-          url = "https://www.facebook.com/search/top/?" + new URLSearchParams({q:clean}).toString();
-          label = text("openFacebook");
-          note = lang === "fa" ? "جستجو در Facebook باز می‌شود؛ نمایش نتیجه‌ها ممکن است به ورود حساب نیاز داشته باشد." : "Opens Facebook search; viewing results may require sign-in.";
-        } else if (mode === "soundcloud") {
-          url = "https://soundcloud.com/search?" + new URLSearchParams({q:clean}).toString();
-          label = text("openSoundcloud");
-          note = lang === "fa" ? "برای دانلود، پیوند آهنگ یا فهرست پشتیبانی‌شده را در بخش دانلود وارد کن." : "For downloads, paste a supported track or playlist link into the download section.";
-        } else if (mode === "vimeo") {
-          url = "https://vimeo.com/search?" + new URLSearchParams({q:clean}).toString();
-          label = text("openVimeo");
-          note = lang === "fa" ? "برای دانلود، پیوند ویدیوی پشتیبانی‌شده را در بخش دانلود وارد کن." : "For downloads, paste a supported video link into the download section.";
-        } else if (mode === "apps") {
-          url = "https://play.google.com/store/search?" + new URLSearchParams({q:clean,c:"apps"}).toString();
-          label = text("openApps");
-          note = lang === "fa" ? "جستجوی رسمی برنامه‌ها در Google Play؛ دانلود APK در این Mini App انجام نمی‌شود." : "Official Google Play app search; this Mini App does not download APKs.";
-        } else if (mode === "myket") {
-          url = "https://myket.ir/search?" + new URLSearchParams({q:clean}).toString();
-          label = text("openMyket");
-          note = lang === "fa" ? "جستجو در وب‌سایت رسمی مایکت باز می‌شود؛ این ربات APK دریافت نمی‌کند." : "Opens official Myket web search; this bot does not fetch APKs.";
-        } else if (mode === "fdroid") {
-          url = "https://search.f-droid.org/?" + new URLSearchParams({q:clean,lang:lang}).toString();
-          label = text("openFdroid");
-          note = lang === "fa" ? "جستجو در F-Droid باز می‌شود؛ ربات فایل APK دریافت نمی‌کند." : "Opens F-Droid search; the bot does not fetch APK files.";
-        } else if (mode === "apkmirror") {
-          url = "https://www.apkmirror.com/?" + new URLSearchParams({post_type:"app_release",searchtype:"apk",s:clean}).toString();
-          label = text("openApkMirror");
-          note = lang === "fa" ? "جستجو در APKMirror باز می‌شود؛ ربات فایل APK دریافت نمی‌کند." : "Opens APKMirror search; the bot does not fetch APK files.";
-        } else if (mode === "farsroid") {
-          url = "https://www.farsroid.com/?" + new URLSearchParams({s:clean}).toString();
-          label = text("openFarsroid");
-          note = lang === "fa" ? "پیوند جستجوی فارسروید برای بازشدن در مرورگر شماست؛ ربات صفحه یا APK را واکشی نمی‌کند." : "Opens Farsroid search in your browser; the bot does not fetch pages or APKs.";
-        } else if (mode === "gameeroid") {
-          url = "https://gameeroid.com/?" + new URLSearchParams({s:clean}).toString();
-          label = text("openGameeroid");
-          note = lang === "fa" ? "جستجوی GameeRoid در مرورگر شما باز می‌شود؛ ربات صفحه یا APK را واکشی نمی‌کند." : "Opens GameeRoid search in your browser; the bot does not fetch pages or APKs.";
-        } else if (mode === "apkpure" || mode === "uptodown" || mode === "aptoide" || mode === "apkcombo") {
-          const appSearch = {apkpure:["https://apkpure.com/search?q=", "openApkPure"], uptodown:["https://en.uptodown.com/android/search?query=", "openUptodown"], aptoide:["https://en.aptoide.com/search?query=", "openAptoide"], apkcombo:["https://apkcombo.com/search/?q=", "openApkCombo"]}[mode];
-          url = appSearch[0] + encodeURIComponent(clean); label = text(appSearch[1]); note = text("localOnlyNote");
-        } else {
-          url = "https://cafebazaar.ir/s?" + new URLSearchParams({q:clean,l:lang === "fa" ? "fa" : "en"}).toString();
-          label = text("openBazaar");
-          note = lang === "fa" ? "جستجو در وب‌سایت رسمی کافه‌بازار باز می‌شود؛ این ربات APK دریافت نمی‌کند." : "Opens official Cafe Bazaar web search; this bot does not fetch APKs.";
-        }
-        renderFallback(url, label, note);
-      }
-      document.querySelectorAll(".tab").forEach(button => button.addEventListener("click", () => { mode = button.dataset.mode; localize(); status(searchStatus, ""); }));
-      document.getElementById("searchForm").addEventListener("submit", event => { event.preventDefault(); runSearch(searchInput.value); });
-      document.querySelectorAll("[data-home]").forEach(btn => btn.addEventListener("click", () => {
-        document.querySelectorAll("[data-home]").forEach(b => b.classList.toggle("active", b === btn));
-        const home = btn.dataset.home;
-        document.getElementById("downloadHub").hidden = home !== "download";
-        if (window.__rzShowBack) { if (home === "apps") tg.BackButton.hide(); else window.__rzShowBack(); }
-        if (home === "download") {
-          document.getElementById("otherSites").hidden = true;
-          document.getElementById("hubBreadcrumb").textContent = text("homeDownload");
-          return;
-        }
-        if (home === "queue") { sendToBot({action:"queue"}, searchStatus); return; }
-        if (home === "favorites") { renderFavorites(); return; }
-        if (home === "settings") { document.getElementById("languageButton").focus(); document.getElementById("quality").scrollIntoView({behavior:"smooth"}); return; }
-        mode = {apps:"apps", youtube:"youtube", film:"youtube", song:"youtube", all:"all", web:"web"}[home] || "web";
-        localize();
-        searchInput.focus();
-        if (searchInput.value.trim()) runSearch(searchInput.value);
-      }));
+<script>
+const tg = window.Telegram && window.Telegram.WebApp;
+if (tg) { tg.ready(); tg.expand(); }
+const API_BASES = location.hostname.endsWith("github.io")
+  ? ["https://9c7cd863885473.app.lhr.life", "https://miracle-olympics-brush-soldier.trycloudflare.com", "https://defeat-finds-alternative-voting.trycloudflare.com"]
+  : [""];
+let lang = (tg && tg.initDataUnsafe && tg.initDataUnsafe.user && tg.initDataUnsafe.user.language_code === "en") ? "en" : "fa";
+let category = "app", source = "all", page = 0, total = 0;
 
-      const canSendToBot = source === "keyboard" && tg && typeof tg.sendData === "function";
-      if (!canSendToBot) {
-        downloadButton.disabled = true;
-        status(downloadStatus, tg ? text("needKeyboard") : text("needTelegram"), "warn");
-      }
-      document.getElementById("downloadForm").addEventListener("submit", event => {
-        event.preventDefault();
-        const raw = document.getElementById("mediaUrl").value.trim();
-        if (!canSendToBot) { status(downloadStatus, tg ? text("needKeyboard") : text("needTelegram"), "warn"); return; }
-        const pkg = PKG_RE.test(raw) ? raw : playPackageFromUrl(raw);
-        if (pkg) {
-          if (sendToBot({action:"apk", package:pkg})) rememberRequest({url:"apk:" + pkg, quality:"apk", requestedAt:new Date().toISOString()});
-          return;
-        }
-        const media = safeHttp(raw);
-        if (!media || media.protocol !== "https:" || !supportedMediaHost(media.hostname)) { status(downloadStatus, text("badUrl"), "err"); return; }
-        const quality = document.getElementById("quality").value;
-        const payload = {action:"download", url:media.href, quality};
-        status(downloadStatus, text("mediaProgress"));
-        try { tg.sendData(JSON.stringify(payload)); const saved = rememberRequest({url:media.href, quality, requestedAt:new Date().toISOString()}); if (!saved) status(downloadStatus, text("historyStorageError"), "warn"); }
-        catch { status(downloadStatus, text("needKeyboard"), "warn"); }
-      });
-      const hubPanel = document.getElementById("hubPanel"), hubTitle = document.getElementById("hubTitle"), hubMessage = document.getElementById("hubMessage"), hubItems = document.getElementById("hubItems"), clearHistoryButton = document.getElementById("clearHistoryButton");
-      function showHub(kind) {
-        hubPanel.hidden = false; hubItems.replaceChildren(); clearHistoryButton.hidden = kind !== "history";
-        if (kind === "mostDownloaded" || kind === "popular") { hubTitle.textContent = text(kind === "mostDownloaded" ? "mostDownloaded" : "mostPopular"); hubMessage.textContent = text("rankingsUnavailable"); return; }
-        if (kind === "web" || kind === "play") { hubTitle.textContent = text(kind === "web" ? "webSearchShortcut" : "playSearchShortcut"); hubMessage.textContent = text("searchIntro"); mode = kind === "web" ? "google" : "apps"; localize(); searchInput.focus(); return; }
-        if (kind === "owner") { hubTitle.textContent = text("ownerPanelTitle"); hubMessage.textContent = text("ownerPanelNote"); addLink(hubItems, "https://t.me/RayZenMediaSaveBot?start=owner", text("openOwnerPanel")); return; }
-        hubTitle.textContent = text("downloadHistory"); hubMessage.textContent = text("historyHint"); const list = readHistory(); if (!list.length) { const empty = document.createElement("p"); empty.className="sub"; empty.textContent=text("emptyHistory"); hubItems.appendChild(empty); return; } list.forEach(item => { const card=document.createElement("article"); card.className="result"; const title=document.createElement("h3"); title.textContent=item.url; const detail=document.createElement("p"); detail.textContent=text("historyFormat")+": "+item.quality+" · "+text("requestedAt")+": "+new Date(item.requestedAt).toLocaleString(lang === "fa" ? "fa-IR" : "en-US"); card.append(title,detail); hubItems.appendChild(card); });
-      }
-      document.querySelectorAll("[data-hub]").forEach(btn => btn.addEventListener("click", () => showHub(btn.dataset.hub)));
-      document.querySelectorAll("[data-src]").forEach(btn => btn.addEventListener("click", () => {
-        const src = btn.dataset.src;
-        if (src === "others") {
-          document.getElementById("otherSites").hidden = false;
-          document.getElementById("hubBreadcrumb").textContent = text("homeDownload") + " ← " + text("srcOthers");
-          return;
-        }
-        if (src === "link") { document.getElementById("mediaUrl").focus(); document.getElementById("mediaUrl").scrollIntoView({behavior:"smooth"}); return; }
-        mode = {apps:"apps", farsroid:"farsroid", bazaar:"bazaar", myket:"myket", apkcombo:"apkcombo", apkpure:"apkpure", apkmirror:"apkmirror", uptodown:"uptodown", aptoide:"aptoide", fdroid:"fdroid", song:"youtube", film:"youtube", youtube:"youtube", all:"all", web:"web", spotify:"spotify", apple:"apple", soundcloud:"soundcloud", msstore:"msstore"}[src] || "apps";
-        document.getElementById("hubBreadcrumb").textContent = text("homeDownload") + " ← " + btn.textContent.trim();
-        localize();
-        searchInput.focus();
-        if (searchInput.value.trim()) runSearch(searchInput.value);
-      }));
-      document.getElementById("hubBack").addEventListener("click", () => window.__rzBack && window.__rzBack());
-      clearHistoryButton.addEventListener("click", () => { try { localStorage.removeItem(HISTORY_KEY); } catch {} showHub("history"); hubMessage.textContent = text("historyCleared"); });
-      const telegramUserId = tg && tg.initDataUnsafe && tg.initDataUnsafe.user && Number(tg.initDataUnsafe.user.id);
-      document.getElementById("ownerButton").hidden = telegramUserId !== OWNER_ID;
-      localize();
-      const initialQuery = params.get("q") || "";
-      if (initialQuery) { searchInput.value = initialQuery; runSearch(initialQuery); }
-    })();
-  </script>
+const ICONS = {
+  all: '<svg viewBox="0 0 24 24" fill="#2481cc"><path d="M11 3a8 8 0 1 0 4.9 14.3l5 5 1.4-1.4-5-5A8 8 0 0 0 11 3zm0 2a6 6 0 1 1 0 12 6 6 0 0 1 0-12z"/></svg>',
+  play: '<svg viewBox="0 0 24 24"><path fill="#00d2ff" d="M4 3l9 9-9 9z"/><path fill="#ffe900" d="M4 3l11 7-2 2z"/><path fill="#ff3a44" d="M13 12l2 2-11 7z"/><path fill="#00f076" d="M15 10l4.5 2.5c.8.5.8 1.5 0 2L15 17l-2-2z"/></svg>',
+  msstore: '<svg viewBox="0 0 24 24"><rect x="3" y="3" width="8" height="8" fill="#f25022"/><rect x="13" y="3" width="8" height="8" fill="#7fba00"/><rect x="3" y="13" width="8" height="8" fill="#00a4ef"/><rect x="13" y="13" width="8" height="8" fill="#ffb900"/></svg>',
+  bazaar: '<svg viewBox="0 0 24 24" fill="#0a7"><path d="M12 2l7 4v6c0 5-3.5 8.5-7 10-3.5-1.5-7-5-7-10V6z"/></svg>',
+  myket: '<svg viewBox="0 0 24 24" fill="#f60"><circle cx="12" cy="12" r="9"/></svg>',
+  apkcombo: '<svg viewBox="0 0 24 24" fill="#e91e63"><rect x="4" y="4" width="16" height="16" rx="4"/></svg>',
+  fdroid: '<svg viewBox="0 0 24 24" fill="#1976d2"><path d="M7 8h10v7a2 2 0 0 1-2 2h-1v3h-2v-3h-2v3H8v-3H7a2 2 0 0 1-2-2V8zm3-4l1 2h2l1-2 1.5 1L14 7H10L8.5 5z"/></svg>',
+  farsroid: '<svg viewBox="0 0 24 24" fill="#009688"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3 3 3 15 0 18M12 3c-3 3-3 15 0 18" stroke="#fff" fill="none"/></svg>',
+  youtube: '<svg viewBox="0 0 24 24"><rect x="2" y="5" width="20" height="14" rx="4" fill="#f00"/><path d="M10 9l5 3-5 3z" fill="#fff"/></svg>',
+  spotify: '<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10" fill="#1db954"/><path d="M7 10c3.5-1 7-.8 10 .8M7.5 13c3-.8 5.8-.6 8.5.7M8 16c2.5-.6 4.8-.5 7 .6" stroke="#fff" fill="none" stroke-width="1.6"/></svg>',
+  apple: '<svg viewBox="0 0 24 24" fill="#fa2c55"><path d="M12 3c1-1.5 2.5-2 4-2 0 1.7-.8 3-2 4-1.2.9-2.8 1-4 .5C9.8 4.6 10.7 3.6 12 3zm6.5 14c-.7 1.6-1.6 2.7-2.9 2.7-1 0-1.4-.6-2.6-.6-1.3 0-1.6.7-2.6.7-1.3 0-2.3-1.2-3-2.9C6.3 14.3 6.6 11 8.5 11c1 0 1.4.6 2.5.6 1 0 1.5-.7 2.7-.7 1 0 1.8.5 2.4 1.3-1.9 1.2-1.8 3.9.4 4.8z"/></svg>',
+  soundcloud: '<svg viewBox="0 0 24 24" fill="#f50"><path d="M4 18V9l1.5.4V18zM8 18V7l1.5.3V18zM12 18V6l1.5.2V18zM16 18v-9c3 0 5 2 5 4.5S19 18 16 18z"/></svg>',
+  generic: '<svg viewBox="0 0 24 24" fill="#888"><rect x="4" y="4" width="16" height="16" rx="4"/></svg>'
+};
+
+const SECTIONS = {
+  app: [
+    ["official","فروشگاه‌های رسمی",[["play","Google Play"],["msstore","Microsoft Store"],["bazaar","کافه‌بازار"],["myket","مایکت"],["fdroid","F-Droid"]]],
+    ["sites","سایت‌های دانلود اندروید",[["apkcombo","APKCombo"],["apkpure","APKPure"],["apkmirror","APKMirror"],["uptodown","Uptodown"],["aptoide","Aptoide"],["farsroid","فارسروید"]]],
+    ["general","جستجوی عمومی",[["all","همه منابع"]]]
+  ],
+  game: [
+    ["official","فروشگاه‌های رسمی",[["play","Google Play"],["bazaar","کافه‌بازار"],["myket","مایکت"]]],
+    ["sites","سایت‌های دانلود اندروید",[["apkcombo","APKCombo"],["gameeroid","GameeRoid"],["apkpure","APKPure"],["farsroid","فارسروید"]]],
+    ["general","جستجوی عمومی",[["all","همه منابع"]]]
+  ],
+  song: [["media","رسانه",[["youtube","YouTube"],["spotify","Spotify"],["apple","Apple Music"],["soundcloud","SoundCloud"]]]],
+  video: [["media","رسانه",[["youtube","YouTube"]]]]
+};
+let section = "official";
+
+const T = {
+  fa: {title:"دانلودر ری‌زن", sub:"برنامه، بازی، آهنگ و ویدیو", q:"نام برنامه، بازی، آهنگ یا ویدیو…", go:"🔍 جستجو", more:"⬇️ نتایج بیشتر", dl:"📥 دانلود", page:"🌐 صفحه سایت", sim:"🔀 مشابه", loading:"در حال جستجو…", none:"نتیجه‌ای پیدا نشد؛ عبارت دیگری را امتحان کن.", err:"خطا در ارتباط با ربات؛ دوباره تلاش کن.", retry:"تلاش دوباره", queued:"✅ در صف دانلود قرار گرفت؛ فایل در چت ربات ارسال می‌شود.", needtg:"برای دانلود، مینی‌اپ را از داخل تلگرام باز کن.", linkph:"لینک مستقیم (یوتیوب، اینستاگرام، ایکس…)", linkbtn:"📥 دانلود لینک"},
+  en: {title:"RayZen Downloader", sub:"Apps, games, songs & videos", q:"App, game, song or video name…", go:"🔍 Search", more:"⬇️ More results", dl:"📥 Download", page:"🌐 Site page", sim:"🔀 Similar", loading:"Searching…", none:"No results; try another phrase.", err:"Could not reach the bot; retry.", retry:"Retry", queued:"✅ Queued; the file will arrive in the bot chat.", needtg:"Open the mini-app inside Telegram to download.", linkph:"Direct link (YouTube, Instagram, X…)", linkbtn:"📥 Download link"}
+};
+
+function $(id){return document.getElementById(id)}
+function toast(msg){const t=$("toast");t.textContent=msg;t.classList.add("show");setTimeout(()=>t.classList.remove("show"),3200)}
+function esc(s){return String(s||"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
+function fmtDur(s){s=+s||0;if(!s)return "";return Math.floor(s/60)+":"+String(s%60).padStart(2,"0")}
+
+function applyLang(){
+  const t=T[lang];
+  document.documentElement.lang=lang; document.documentElement.dir = lang==="fa"?"rtl":"ltr";
+  $("t_title").textContent=t.title; $("t_sub").textContent=t.sub;
+  $("q").placeholder=t.q; $("goBtn").textContent=t.go; $("moreBtn").textContent=t.more;
+  $("linkInput").placeholder=t.linkph; $("linkBtn").textContent=t.linkbtn;
+  $("langBtn").textContent = lang==="fa"?"EN":"FA";
+  renderTiles();
+}
+function renderTiles(){
+  const secs = SECTIONS[category]||[];
+  if (!secs.some(([k])=>k===section)) section = secs.length?secs[0][0]:"official";
+  const chips=$("sections"); chips.innerHTML="";
+  secs.forEach(([key,label])=>{
+    const c=document.createElement("div");
+    c.className="chip"+(section===key?" on":"");
+    c.textContent=label;
+    c.onclick=()=>{section=key;renderTiles();};
+    chips.appendChild(c);
+  });
+  const list = (secs.find(([k])=>k===section)||[])[2]||[];
+  if (!list.some(([k])=>k===source)) source = list.length?list[0][0]:"all";
+  const wrap=$("tiles"); wrap.innerHTML="";
+  list.forEach(([key,label])=>{
+    const d=document.createElement("div");
+    d.className="tile"+(source===key?" on":"");
+    d.innerHTML=(ICONS[key]||ICONS.generic)+"<div>"+esc(label)+"</div>";
+    d.onclick=()=>{source=key;renderTiles();};
+    wrap.appendChild(d);
+  });
+}
+document.querySelectorAll(".tab").forEach(tab=>{
+  tab.onclick=()=>{
+    document.querySelectorAll(".tab").forEach(x=>x.classList.remove("on"));
+    tab.classList.add("on"); category=tab.dataset.cat; source="all"; renderTiles();
+  };
+});
+$("langBtn").onclick=()=>{lang = lang==="fa"?"en":"fa"; applyLang();};
+
+async function api(path, body){
+  let lastErr = null;
+  for (const base of API_BASES){
+    try{
+      const ctl = new AbortController();
+      const timer = setTimeout(()=>ctl.abort(), 25000);
+      const r = await fetch(base+path, {method:"POST", headers:{"Content-Type":"application/json"}, body:JSON.stringify(body), signal:ctl.signal});
+      clearTimeout(timer);
+      if(!r.ok) throw new Error("http "+r.status);
+      return r.json();
+    }catch(e){ lastErr = e; }
+  }
+  throw lastErr || new Error("unreachable");
+}
+async function sendAction(payload){
+  if(!tg || !tg.initData){ toast(T[lang].needtg); return false; }
+  try{
+    const r = await api("/api/action", {initData: tg.initData, payload});
+    if(r.ok){ toast(T[lang].queued); return true; }
+    toast(T[lang].err); return false;
+  }catch(e){ toast(T[lang].err); return false; }
+}
+
+function faNum(n){ return lang==="fa" ? String(n).replace(/[0-9]/g, d=>"۰۱۲۳۴۵۶۷۸۹"[d]) : String(n); }
+function cardApp(it, n){
+  const meta=[it.size, it.version?("v"+it.version):"", it.rating?("⭐ "+it.rating):"", (it.sources||[]).join("، ")].filter(Boolean).join(" · ");
+  const isMs = it.kind==="msstore";
+  return `<div class="card">
+    <div class="num">${faNum(n)}.</div>
+    <img src="${esc(it.icon)}" onerror="this.style.visibility='hidden'" loading="lazy">
+    <div style="flex:1;min-width:0"><h3>${esc(it.title)}</h3>
+    <div class="meta">${esc(it.developer||"")}${it.developer?"<br>":""}${esc(meta)}</div>
+    ${it.description?`<div class="desc">${esc(it.description)}</div>`:""}
+    <div class="actions">
+      ${isMs?`<a href="${esc(it.pageUrl)}" target="_blank">${T[lang].page}</a>`
+            :`<button onclick="dlApp('${esc(it.package)}')">${T[lang].dl}</button>
+              <button class="ghost" onclick="simApp('${esc(it.package)}')">${T[lang].sim}</button>
+              <a class="ghost" href="${esc(it.pageUrl)}" target="_blank">${T[lang].page}</a>`}
+    </div></div></div>`;
+}
+function cardMedia(it, n){
+  return `<div class="card">
+    <div class="num">${faNum(n)}.</div>
+    <img class="thumb" src="${esc(it.thumb)}" onerror="this.style.visibility='hidden'" loading="lazy">
+    <div style="flex:1;min-width:0"><h3>${esc(it.title)}</h3>
+    <div class="meta">${esc(it.channel||"")}${it.duration?" · "+fmtDur(it.duration):""}</div>
+    <div class="actions">
+      <button onclick="dlMedia('${esc(it.videoId)}','${it.kind}')">${T[lang].dl}</button>
+      <a class="ghost" href="${esc(it.url)}" target="_blank">${T[lang].page}</a>
+    </div></div></div>`;
+}
+window.dlApp = pkg => sendAction({action:"apk", package:pkg, source:(source==="all"?"":source)});
+window.simApp = pkg => sendAction({action:"similar", package:pkg});
+window.dlMedia = (id,kind) => sendAction(kind==="song" ? {action:"song", videoId:id} : {action:"video", videoId:id});
+
+async function search(append){
+  const q = $("q").value.trim();
+  if(!q) return;
+  if(!append){ page=0; $("results").innerHTML=`<div class="state"><div class="spinner"></div>${T[lang].loading}</div>`; }
+  $("moreBtn").style.display="none";
+  try{
+    let data;
+    if(category==="song"){
+      if(source==="youtube") data = await api("/api/music", {query:q});
+      else { await sendAction({action:"search", mode:source==="apple"?"apple_search":source+"_search", query:q}); $("results").innerHTML=""; return; }
+    } else if(category==="video"){
+      data = await api("/api/video", {query:q});
+    } else {
+      data = await api("/api/apps", {query:q, source:source, category:category, page:page});
+    }
+    const items = data.results||[];
+    total = data.total||items.length;
+    const base = append ? page*10 : 0;
+    const html = items.map((it,i) => (it.kind==="song"||it.kind==="video") ? cardMedia(it, base+i+1) : cardApp(it, base+i+1)).join("");
+    if(append) $("results").insertAdjacentHTML("beforeend", html);
+    else $("results").innerHTML = html || `<div class="state">${T[lang].none}</div>`;
+    $("moreBtn").style.display = (category==="app"||category==="game") && (page+1)*10 < total ? "block" : "none";
+    if(tg && tg.BackButton){ tg.BackButton.show(); tg.BackButton.onClick(()=>{ $("results").innerHTML=""; tg.BackButton.hide(); }); }
+  }catch(e){
+    $("results").innerHTML=`<div class="state">${T[lang].err}<br><button onclick="search(false)">${T[lang].retry}</button></div>`;
+  }
+}
+$("goBtn").onclick=()=>search(false);
+$("q").addEventListener("keydown",e=>{if(e.key==="Enter")search(false)});
+$("moreBtn").onclick=()=>{page++;search(true)};
+$("linkBtn").onclick=()=>{
+  const url=$("linkInput").value.trim();
+  if(url) sendAction({action:"video", url:url});
+};
+applyLang();
+</script>
 </body>
 </html>
