@@ -89,7 +89,7 @@ button:active{opacity:.75}
     ۲. منبع را انتخاب کن یا روی «همه منابع» بگذار.<br>
     ۳. نام را بنویس و جستجو کن؛ نتیجه‌ها با عکس و حجم می‌آیند.<br>
     ۴. روی «دانلود» بزن؛ فایل در چت ربات برایت ارسال می‌شود.<br>
-    ۵. فایل‌های بالای ۵۰۰ مگ با لینک مستقیم داده می‌شوند.<br>
+    ۵. فایل‌های بالای ۵۰۰ مگ دانلود نمی‌شوند؛ سایت پیشنهادی برای دانلودشان معرفی می‌شود.<br>
     ۶. لینک ویدیو یا آهنگ را هم می‌توانی مستقیم بچسبانی.
   </div>
 </div>
@@ -100,9 +100,43 @@ button:active{opacity:.75}
 const tg = window.Telegram && window.Telegram.WebApp;
 if (tg) { tg.ready(); tg.expand(); }
 const API_BASES = location.hostname.endsWith("github.io")
-  ? ["https://0f44b0dcc473f7.app.lhr.life", "https://miracle-olympics-brush-soldier.trycloudflare.com", "https://defeat-finds-alternative-voting.trycloudflare.com"]
+  ? ["https://c75adf26b4c6c3.app.lhr.life", "https://miracle-olympics-brush-soldier.trycloudflare.com", "https://defeat-finds-alternative-voting.trycloudflare.com"]
   : [""];
 let lang = (tg && tg.initDataUnsafe && tg.initDataUnsafe.user && tg.initDataUnsafe.user.language_code === "en") ? "en" : "fa";
+// Navigation stack: every screen change pushes a snapshot; the Telegram
+// BackButton stays visible and bound across all steps, pops one screen
+// per press, and only closes the mini-app at home.
+const navStack = [];
+let suppressPush = false;
+function snapshot(){
+  return {category, section, source, page, total,
+          q: $("q").value, results: $("results").innerHTML,
+          more: $("moreBtn").style.display, scrollY: window.scrollY};
+}
+function pushNav(){ if(!suppressPush) navStack.push(snapshot()); syncBack(); }
+function syncBack(){
+  if(tg && tg.BackButton){ tg.BackButton.show(); }
+}
+function goBack(){
+  if(!navStack.length){ if(tg) tg.close(); return; }
+  const st = navStack.pop();
+  suppressPush = true;
+  category = st.category; section = st.section; source = st.source;
+  page = st.page; total = st.total;
+  document.querySelectorAll(".tab").forEach(x=>x.classList.toggle("on", x.dataset.cat===category));
+  $("q").value = st.q;
+  renderTiles();
+  $("results").innerHTML = st.results;
+  $("moreBtn").style.display = st.more;
+  window.scrollTo(0, st.scrollY||0);
+  suppressPush = false;
+  syncBack();
+}
+if(tg && tg.BackButton){
+  tg.BackButton.offClick(goBack);
+  tg.BackButton.onClick(goBack);
+  tg.BackButton.show();
+}
 let category = "app", source = "all", page = 0, total = 0;
 
 const ICONS = {
@@ -202,7 +236,7 @@ function renderTiles(){
     const c=document.createElement("div");
     c.className="chip"+(section===key?" on":"");
     c.textContent=label;
-    c.onclick=()=>{section=key;renderTiles();};
+    c.onclick=()=>{if(section!==key){pushNav();section=key;renderTiles();}};
     chips.appendChild(c);
   });
   const list = (secs.find(([k])=>k===section)||[])[2]||[];
@@ -212,13 +246,14 @@ function renderTiles(){
     const d=document.createElement("div");
     d.className="tile"+(source===key?" on":"");
     d.innerHTML=(ICONS[key]||ICONS.generic)+"<div>"+esc(label)+"</div>";
-    d.onclick=()=>{source=key;renderTiles();};
+    d.onclick=()=>{if(source!==key){pushNav();source=key;renderTiles();}};
     wrap.appendChild(d);
   });
   renderCrumb();
 }
 document.querySelectorAll(".tab").forEach(tab=>{
   tab.onclick=()=>{
+    if(category!==tab.dataset.cat) pushNav();
     document.querySelectorAll(".tab").forEach(x=>x.classList.remove("on"));
     tab.classList.add("on"); category=tab.dataset.cat; source="all"; renderTiles();
   };
@@ -293,7 +328,7 @@ window.dlMedia = (id,kind,url) => sendAction(kind==="song" ? {action:"song", vid
 async function search(append){
   const q = $("q").value.trim();
   if(!q) return;
-  if(!append){ page=0; $("results").innerHTML=`<div class="state"><div class="spinner"></div>${T[lang].loading}</div>`; }
+  if(!append){ pushNav(); page=0; $("results").innerHTML=`<div class="state"><div class="spinner"></div>${T[lang].loading}</div>`; }
   $("moreBtn").style.display="none";
   try{
     let data;
@@ -316,7 +351,7 @@ async function search(append){
     if(append) $("results").insertAdjacentHTML("beforeend", html);
     else $("results").innerHTML = html || `<div class="state">${T[lang].none}</div>`;
     $("moreBtn").style.display = (category==="app"||category==="game") && (page+1)*10 < total ? "block" : "none";
-    if(tg && tg.BackButton){ tg.BackButton.show(); tg.BackButton.onClick(()=>{ $("results").innerHTML=""; tg.BackButton.hide(); }); }
+    syncBack();
   }catch(e){
     $("results").innerHTML=`<div class="state">${T[lang].err}<br><button onclick="search(false)">${T[lang].retry}</button></div>`;
   }
