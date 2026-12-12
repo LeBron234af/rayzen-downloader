@@ -6,7 +6,7 @@
 <title>RayZen Downloader</title>
 <script src="https://telegram.org/js/telegram-web-app.js"></script>
 <style>
-:root{--bg:var(--tg-theme-bg-color,#fff);--text:var(--tg-theme-text-color,#111);--hint:var(--tg-theme-hint-color,#888);--btn:var(--tg-theme-button-color,#2481cc);--btntext:var(--tg-theme-button-text-color,#fff);--sec:var(--tg-theme-secondary-bg-color,#f0f0f0)}
+:root{--acc:var(--tg-theme-button-color,#2481cc);--bg:var(--tg-theme-bg-color,#fff);--text:var(--tg-theme-text-color,#111);--hint:var(--tg-theme-hint-color,#888);--btn:var(--tg-theme-button-color,#2481cc);--btntext:var(--tg-theme-button-text-color,#fff);--sec:var(--tg-theme-secondary-bg-color,#f0f0f0)}
 *{box-sizing:border-box;margin:0;padding:0}
 body{background:var(--bg);color:var(--text);font-family:system-ui,-apple-system,"Segoe UI",Tahoma,sans-serif;padding:14px;max-width:640px;margin:0 auto}
 header{display:flex;align-items:center;gap:10px;margin-bottom:14px}
@@ -48,6 +48,16 @@ button:active{opacity:.75}
 .toast.show{opacity:.95}
 .crumb{font-size:12px;color:var(--hint);margin:2px 0 4px}
 .guideline{font-size:12px;color:var(--hint);margin:0 0 10px}
+.detail{position:fixed;inset:0;background:rgba(0,0,0,.55);display:none;z-index:50;align-items:flex-end;justify-content:center}
+.detail.on{display:flex}
+.sheet{background:var(--card,#fff);color:inherit;width:100%;max-width:560px;max-height:88vh;overflow:auto;border-radius:16px 16px 0 0;padding:16px}
+.sheet img.big{width:100%;max-height:300px;object-fit:contain;border-radius:12px;background:#8882}
+.sheet h3{margin:10px 0 4px}
+.sheet .meta{opacity:.75;font-size:13px;line-height:1.7}
+.sheet .desc{font-size:14px;line-height:1.8;margin-top:8px;white-space:pre-wrap}
+.sheet .actions{display:flex;gap:8px;margin-top:14px;flex-wrap:wrap}
+.sheet button,.sheet a{padding:10px 14px;border-radius:10px;border:0;cursor:pointer;text-decoration:none}
+.card{cursor:pointer}
 </style>
 </head>
 <body>
@@ -88,19 +98,21 @@ button:active{opacity:.75}
     ۱. دسته را انتخاب کن: برنامه، بازی، آهنگ یا ویدیو.<br>
     ۲. منبع را انتخاب کن یا روی «همه منابع» بگذار.<br>
     ۳. نام را بنویس و جستجو کن؛ نتیجه‌ها با عکس و حجم می‌آیند.<br>
-    ۴. روی «دانلود» بزن؛ فایل در چت ربات برایت ارسال می‌شود.<br>
-    ۵. فایل‌های بالای ۵۰۰ مگ دانلود نمی‌شوند؛ سایت پیشنهادی برای دانلودشان معرفی می‌شود.<br>
-    ۶. لینک ویدیو یا آهنگ را هم می‌توانی مستقیم بچسبانی.
+    ۴. روی نتیجه بزن تا جزئیاتش (عکس و توضیحات) باز شود.<br>
+    ۵. «دانلود مستقیم» لینک واقعی فایل را می‌دهد؛ فایل از سرور منبع دانلود می‌شود.<br>
+    ۶. فایل‌های بزرگ هم ارسال می‌شوند (تا ۲ گیگ)؛ در چت ربات با «دانلود فایل» می‌آیند.<br>
+    ۷. لینک ویدیو یا آهنگ را هم می‌توانی مستقیم بچسبانی.
   </div>
 </div>
 
 <div class="toast" id="toast"></div>
+<div class="detail" id="detail"><div class="sheet" id="sheet"></div></div>
 
 <script>
 const tg = window.Telegram && window.Telegram.WebApp;
 if (tg) { tg.ready(); tg.expand(); }
 const API_BASES = location.hostname.endsWith("github.io")
-  ? ["https://c75adf26b4c6c3.app.lhr.life", "https://miracle-olympics-brush-soldier.trycloudflare.com", "https://defeat-finds-alternative-voting.trycloudflare.com"]
+  ? ["https://8c886948e33311.app.lhr.life"]
   : [""];
 let lang = (tg && tg.initDataUnsafe && tg.initDataUnsafe.user && tg.initDataUnsafe.user.language_code === "en") ? "en" : "fa";
 // Navigation stack: every screen change pushes a snapshot; the Telegram
@@ -196,8 +208,8 @@ const SECTIONS = {
 let section = "official";
 
 const T = {
-  fa: {title:"دانلودر ری‌زن", sub:"برنامه، بازی، آهنگ و ویدیو", q:"نام برنامه، بازی، آهنگ یا ویدیو…", go:"🔍 جستجو", more:"⬇️ نتایج بیشتر", dl:"📥 دانلود", page:"🌐 صفحه سایت", sim:"🔀 مشابه", loading:"در حال جستجو…", none:"نتیجه‌ای پیدا نشد؛ عبارت دیگری را امتحان کن.", err:"خطا در ارتباط با ربات؛ دوباره تلاش کن.", retry:"تلاش دوباره", queued:"✅ در صف دانلود قرار گرفت؛ فایل در چت ربات ارسال می‌شود.", card:"📱 کارت برنامه در چت ربات باز شد؛ از آنجا دانلود کن.", quality:"🎬 کیفیت را در چت ربات انتخاب کن.", searched:"🔎 نتایج در چت ربات ارسال شد.", sent:"✅ فایل ارسال شد.", external:"ℹ️ این منبع جستجوی مستقیم داخل ربات ندارد؛ از صفحهٔ سایتش دانلود کن.", needtg:"برای دانلود، مینی‌اپ را از داخل تلگرام باز کن.", linkph:"لینک مستقیم (یوتیوب، اینستاگرام، ایکس…)", linkbtn:"📥 دانلود لینک"},
-  en: {title:"RayZen Downloader", sub:"Apps, games, songs & videos", q:"App, game, song or video name…", go:"🔍 Search", more:"⬇️ More results", dl:"📥 Download", page:"🌐 Site page", sim:"🔀 Similar", loading:"Searching…", none:"No results; try another phrase.", err:"Could not reach the bot; retry.", retry:"Retry", queued:"✅ Queued; the file will arrive in the bot chat.", card:"📱 The app card opened in the bot chat; download from there.", quality:"🎬 Choose the quality in the bot chat.", searched:"🔎 Results were sent to the bot chat.", sent:"✅ File sent.", external:"ℹ️ This source has no in-bot search; download from its site page.", needtg:"Open the mini-app inside Telegram to download.", linkph:"Direct link (YouTube, Instagram, X…)", linkbtn:"📥 Download link"}
+  fa: {title:"دانلودر ری‌زن", sub:"برنامه، بازی، آهنگ و ویدیو", q:"نام برنامه، بازی، آهنگ یا ویدیو…", go:"🔍 جستجو", more:"⬇️ نتایج بیشتر", dl:"🔗 دانلود مستقیم", page:"🌐 صفحه سایت", sim:"🔀 مشابه", loading:"در حال جستجو…", none:"نتیجه‌ای پیدا نشد؛ عبارت دیگری را امتحان کن.", err:"خطا در ارتباط با ربات؛ دوباره تلاش کن.", retry:"تلاش دوباره", queued:"✅ در صف دانلود قرار گرفت؛ فایل در چت ربات ارسال می‌شود.", card:"📱 کارت برنامه در چت ربات باز شد؛ از آنجا دانلود کن.", quality:"🎬 کیفیت را در چت ربات انتخاب کن.", searched:"🔎 نتایج در چت ربات ارسال شد.", sent:"✅ فایل ارسال شد.", external:"ℹ️ این منبع جستجوی مستقیم داخل ربات ندارد؛ از صفحهٔ سایتش دانلود کن.", needtg:"برای دانلود، مینی‌اپ را از داخل تلگرام باز کن.", limit:"⏳ سقف دانلود امروز تمام شده؛ فردا دوباره تلاش کن.", rate:"⏳ درخواست‌ها زیاد شد؛ یک دقیقه صبر کن.", blocked:"⛔ دسترسی تو محدود شده است.", disabled:"⛔ این بخش فعلاً غیرفعال است.", bad:"⚠️ درخواست معتبر نبود؛ دوباره تلاش کن.", auth:"⚠️ نشست منقضی شده؛ مینی‌اپ را دوباره باز کن.", linkph:"لینک مستقیم (یوتیوب، اینستاگرام، ایکس…)", linkbtn:"🔗 دانلود لینک", linkok:"🔗 لینک مستقیم باز شد؛ فایل از سرور منبع دانلود می‌شود.", nolink:"🔗 برای این مورد لینک مستقیم پیدا نشد؛ کارت دانلود در چت ربات باز شد.", close:"بستن"},
+  en: {title:"RayZen Downloader", sub:"Apps, games, songs & videos", q:"App, game, song or video name…", go:"🔍 Search", more:"⬇️ More results", dl:"🔗 Direct download", page:"🌐 Site page", sim:"🔀 Similar", loading:"Searching…", none:"No results; try another phrase.", err:"Could not reach the bot; retry.", retry:"Retry", queued:"✅ Queued; the file will arrive in the bot chat.", card:"📱 The app card opened in the bot chat; download from there.", quality:"🎬 Choose the quality in the bot chat.", searched:"🔎 Results were sent to the bot chat.", sent:"✅ File sent.", external:"ℹ️ This source has no in-bot search; download from its site page.", needtg:"Open the mini-app inside Telegram to download.", limit:"⏳ Today's download limit reached; try tomorrow.", rate:"⏳ Too many requests; wait a minute.", blocked:"⛔ Your access is restricted.", disabled:"⛔ This section is currently disabled.", bad:"⚠️ Invalid request; try again.", auth:"⚠️ Session expired; reopen the mini-app.", linkph:"Direct link (YouTube, Instagram, X…)", linkbtn:"🔗 Get link", linkok:"🔗 Direct link opened; the file downloads from the source server.", nolink:"🔗 No direct link for this item; the download card opened in the bot chat.", close:"Close"}
 };
 
 function $(id){return document.getElementById(id)}
@@ -269,9 +281,9 @@ async function api(path, body){
       const payload = Object.assign({}, body, {initData: tg ? tg.initData : ""});
       const r = await fetch(base+path, {method:"POST", headers:{"Content-Type":"application/json"}, body:JSON.stringify(payload), signal:ctl.signal});
       clearTimeout(timer);
-      if(!r.ok) throw new Error("http "+r.status);
+      if(!r.ok){ const he=new Error("http "+r.status); he.http=r.status; throw he; }
       return r.json();
-    }catch(e){ lastErr = e; }
+    }catch(e){ lastErr = e; if(e && e.http) break; }
   }
   throw lastErr || new Error("unreachable");
 }
@@ -280,20 +292,29 @@ async function sendAction(payload){
   try{
     const r = await api("/api/action", {initData: tg.initData, payload});
     const st = r.status || (r.ok ? "queued" : "");
-    if(st==="queued"){ toast(T[lang].queued); return true; }
-    if(st==="sent"){ toast(T[lang].sent); return true; }
-    if(st==="card"){ toast(T[lang].card); return true; }
-    if(st==="choose_quality"){ toast(T[lang].quality); return true; }
-    if(st==="searched"){ toast(T[lang].searched); return true; }
+    if(st==="link" && r.url){
+      toast(T[lang].linkok);
+      if(tg && tg.openLink) tg.openLink(r.url); else window.open(r.url, "_blank");
+      return true;
+    }
+    if(st==="nolink"){ toast(T[lang].nolink); return true; }
+    const map = {queued:T[lang].queued, sent:T[lang].sent, card:T[lang].card,
+      choose_quality:T[lang].quality, searched:T[lang].searched,
+      limit:T[lang].limit, rate:T[lang].rate, blocked:T[lang].blocked,
+      disabled:T[lang].disabled, bad:T[lang].bad};
+    if(map[st]){ toast(map[st]); return st==="queued"||st==="sent"||st==="card"||st==="choose_quality"||st==="searched"; }
+    if(r.error==="rate"||r.error==="rate_limited"){ toast(T[lang].rate); return false; }
+    if(r.error==="auth"||r.error==="bad_init_data"){ toast(T[lang].auth); return false; }
     toast(T[lang].err); return false;
   }catch(e){ toast(T[lang].err); return false; }
 }
 
 function faNum(n){ return lang==="fa" ? String(n).replace(/[0-9]/g, d=>"۰۱۲۳۴۵۶۷۸۹"[d]) : String(n); }
+let _items = [];
 function cardApp(it, n){
   const meta=[it.size, it.version?("v"+it.version):"", it.rating?("⭐ "+it.rating):"", (it.sources||[]).join("، ")].filter(Boolean).join(" · ");
   const isMs = it.kind==="msstore";
-  return `<div class="card">
+  return `<div class="card" data-idx="${n-1}">
     <div class="num">${faNum(n)}.</div>
     <img src="${esc(it.icon)}" onerror="this.style.visibility='hidden'" loading="lazy">
     <div style="flex:1;min-width:0"><h3>${esc(it.title)}</h3>
@@ -301,34 +322,115 @@ function cardApp(it, n){
     ${it.description?`<div class="desc">${esc(it.description)}</div>`:""}
     ${it.searchPageOnly?`<div class="desc">${T[lang].external}</div>`:""}
     <div class="actions">
-      ${isMs?`<button onclick="dlMs('${esc(it.package)}','${esc(it.title)}')">${T[lang].dl}</button>
+      ${isMs?`<button data-act="ms" data-pkg="${esc(it.package)}" data-title="${esc(it.title)}">${T[lang].dl}</button>
               <a class="ghost" href="${esc(it.pageUrl)}" target="_blank">${T[lang].page}</a>`
         : it.searchPageOnly?`<a href="${esc(it.pageUrl)}" target="_blank">${T[lang].page}</a>`
-            :`<button onclick="dlApp('${esc(it.package)}')">${T[lang].dl}</button>
-              <button class="ghost" onclick="simApp('${esc(it.package)}')">${T[lang].sim}</button>
+            :`<button data-act="app" data-pkg="${esc(it.package)}">${T[lang].dl}</button>
+              <button class="ghost" data-act="sim" data-pkg="${esc(it.package)}">${T[lang].sim}</button>
               <a class="ghost" href="${esc(it.pageUrl)}" target="_blank">${T[lang].page}</a>`}
     </div></div></div>`;
 }
 function cardMedia(it, n){
-  return `<div class="card">
+  return `<div class="card" data-idx="${n-1}">
     <div class="num">${faNum(n)}.</div>
     <img class="thumb" src="${esc(it.thumb)}" onerror="this.style.visibility='hidden'" loading="lazy">
     <div style="flex:1;min-width:0"><h3>${esc(it.title)}</h3>
     <div class="meta">${esc(it.channel||"")}${it.duration?" · "+fmtDur(it.duration):""}</div>
     <div class="actions">
-      <button onclick="dlMedia('${esc(it.videoId)}','${it.kind}','${esc(it.url)}')">${T[lang].dl}</button>
+      <button data-act="media" data-vid="${esc(it.videoId)}" data-kind="${esc(it.kind)}" data-url="${esc(it.url)}" data-title="${esc(it.title)}">${T[lang].dl}</button>
       <a class="ghost" href="${esc(it.url)}" target="_blank">${T[lang].page}</a>
     </div></div></div>`;
 }
-window.dlApp = pkg => sendAction({action:"apk", package:pkg, source:(source==="all"?"":source)});
-window.dlMs = (id,title) => sendAction({action:"msstore", productId:id, title:title});
-window.simApp = pkg => sendAction({action:"similar", package:pkg});
-window.dlMedia = (id,kind,url) => sendAction(kind==="song" ? {action:"song", videoId:id} : (id ? {action:"video", videoId:id} : {action:"video", url:url}));
+const MEDIA_SOURCES = ["bandcamp","jamendo","fma","archiveaudio","musopen","audiomack","pexels","pixabay","mixkit","commons","ted","spotify","apple","soundcloud","instagram","x","vimeo","facebook"];
+function openDetail(idx){
+  const it = _items[idx];
+  if(!it) return;
+  const isApp = !(it.kind==="song"||it.kind==="video"||it.kind==="media");
+  const img = isApp ? (it.icon||"") : (it.thumb||"");
+  const meta = isApp
+    ? [it.developer||"", it.version?("v"+it.version):"", it.size||"", it.rating?("⭐ "+it.rating):"", (it.sources||[]).join("، ")].filter(Boolean).join(" · ")
+    : [it.channel||"", it.duration?fmtDur(it.duration):""].filter(Boolean).join(" · ");
+  const desc = it.description||"";
+  const page = isApp ? (it.pageUrl||"") : (it.url||"");
+  const dlBtn = isApp
+    ? (it.kind==="msstore"
+        ? `<button data-dact="ms" data-pkg="${esc(it.package)}" data-title="${esc(it.title)}">${T[lang].dl}</button>`
+        : it.searchPageOnly ? "" : `<button data-dact="app" data-pkg="${esc(it.package)}">${T[lang].dl}</button>`)
+    : `<button data-dact="media" data-vid="${esc(it.videoId||"")}" data-kind="${esc(it.kind||"")}" data-url="${esc(it.url||"")}" data-title="${esc(it.title||"")}">${T[lang].dl}</button>`;
+  $("sheet").innerHTML = `
+    ${img?`<img class="big" src="${esc(img)}" onerror="this.style.display='none'">`:""}
+    <h3>${esc(it.title||"")}</h3>
+    <div class="meta">${esc(meta)}</div>
+    <div class="desc" id="detailDesc">${esc(desc)}</div>
+    <div class="actions">${dlBtn}
+      ${isApp && it.kind!=="msstore" && !it.searchPageOnly?`<button class="ghost" id="detailSim">${T[lang].sim}</button>`:""}
+      ${page?`<a class="ghost" href="${esc(page)}" target="_blank">${T[lang].page}</a>`:""}
+      <button class="ghost" id="detailClose">${T[lang].close}</button>
+    </div>`;
+  $("detail").classList.add("on");
+  $("detailClose").onclick = closeDetail;
+  if(!desc && tg && tg.initData){
+    const payload = isApp ? {action:"adetail", package:it.package} : {action:"vdetail", videoId:it.videoId||""};
+    if(payload.package || payload.videoId){
+      api("/api/action", {initData: tg.initData, payload}).then(r=>{
+        const el = $("detailDesc");
+        if(el && r && r.status==="detail"){
+          if(r.description) el.textContent = r.description;
+          const metaEl = $("sheet").querySelector(".meta");
+          if(metaEl && isApp && (r.version||r.size)){
+            metaEl.textContent = [r.developer||it.developer||"", r.version?("v"+r.version):"", r.size||"", r.rating?("⭐ "+r.rating):"", (it.sources||[]).join("، ")].filter(Boolean).join(" · ");
+          }
+        }
+      }).catch(()=>{});
+    }
+  }
+  const sb = $("detailSim");
+  if(sb) sb.onclick = async ()=>{ sb.disabled = true; await sendAction({action:"similar", package:it.package}); sb.disabled = false; };
+  const db = $("sheet").querySelector("button[data-dact]");
+  if(db) db.onclick = async ()=>{
+    const d = db.dataset; db.disabled = true;
+    try{
+      if(d.dact==="app") await sendAction({action:"apk", package:d.pkg, source:(source==="all"?"":source)});
+      else if(d.dact==="ms") await sendAction({action:"msstore", productId:d.pkg, title:d.title});
+      else if(d.dact==="media"){
+        if(d.kind==="song" && d.vid) await sendAction({action:"song", videoId:d.vid});
+        else if(MEDIA_SOURCES.includes(source) || !d.vid) await sendAction({action:"media_url", url:d.url, kind:(category==="song"?"audio":""), title:d.title||""});
+        else await sendAction({action:"video", videoId:d.vid});
+      }
+    } finally { db.disabled = false; }
+  };
+}
+function closeDetail(){ $("detail").classList.remove("on"); }
+$("detail").addEventListener("click", (ev)=>{ if(ev.target.id==="detail") closeDetail(); });
+document.getElementById("results").addEventListener("click", async (ev)=>{
+  const b = ev.target.closest("button[data-act]");
+  if(!b){
+    const card = ev.target.closest(".card[data-idx]");
+    if(card && !ev.target.closest("a")) openDetail(parseInt(card.dataset.idx, 10));
+    return;
+  }
+  if(!b || b.disabled) return;
+  const d = b.dataset;
+  b.disabled = true;
+  const old = b.textContent; b.textContent = "⏳";
+  try{
+    if(d.act==="app") await sendAction({action:"apk", package:d.pkg, source:(source==="all"?"":source)});
+    else if(d.act==="ms") await sendAction({action:"msstore", productId:d.pkg, title:d.title});
+    else if(d.act==="sim") await sendAction({action:"similar", package:d.pkg});
+    else if(d.act==="media"){
+      if(d.kind==="song" && d.vid) await sendAction({action:"song", videoId:d.vid});
+      else if(MEDIA_SOURCES.includes(source) || !d.vid) await sendAction({action:"media_url", url:d.url, kind:(category==="song"?"audio":""), title:d.title||""});
+      else await sendAction({action:"video", videoId:d.vid});
+    }
+  } finally { b.disabled = false; b.textContent = old; }
+});
 
-async function search(append){
+let searchSeq = 0;
+async function search(append, noPush){
   const q = $("q").value.trim();
   if(!q) return;
-  if(!append){ pushNav(); page=0; $("results").innerHTML=`<div class="state"><div class="spinner"></div>${T[lang].loading}</div>`; }
+  const mySeq = ++searchSeq;
+  if(!append){ if(!noPush) pushNav(); page=0; $("results").innerHTML=`<div class="state"><div class="spinner"></div>${T[lang].loading}</div>`; }
   $("moreBtn").style.display="none";
   try{
     let data;
@@ -344,16 +446,22 @@ async function search(append){
     } else {
       data = await api("/api/apps", {query:q, source:source, category:category, page:page});
     }
+    if(mySeq !== searchSeq) return; // stale response, a newer search owns the screen
     const items = data.results||[];
     total = data.total||items.length;
     const base = append ? page*10 : 0;
+    _items = append ? _items.concat(items) : items.slice();
     const html = items.map((it,i) => it.kind==="media" ? cardMedia({title:it.title, thumb:"", channel:it.source, duration:0, videoId:"", kind:"video", url:it.pageUrl}, base+i+1) : ((it.kind==="song"||it.kind==="video") ? cardMedia(it, base+i+1) : cardApp(it, base+i+1))).join("");
     if(append) $("results").insertAdjacentHTML("beforeend", html);
     else $("results").innerHTML = html || `<div class="state">${T[lang].none}</div>`;
     $("moreBtn").style.display = (category==="app"||category==="game") && (page+1)*10 < total ? "block" : "none";
     syncBack();
   }catch(e){
-    $("results").innerHTML=`<div class="state">${T[lang].err}<br><button onclick="search(false)">${T[lang].retry}</button></div>`;
+    if(mySeq !== searchSeq) return;
+    if(append){ toast(T[lang].err); $("moreBtn").style.display="block"; return; }
+    $("results").innerHTML=`<div class="state">${T[lang].err}<br><button id="retryBtn">${T[lang].retry}</button></div>`;
+    const rb = document.getElementById("retryBtn");
+    if(rb) rb.onclick = ()=>search(false, true);
   }
 }
 $("goBtn").onclick=()=>search(false);
@@ -364,6 +472,21 @@ $("linkBtn").onclick=()=>{
   if(url) sendAction({action:"video", url:url});
 };
 applyLang();
+(function(){
+  try{
+    const ps = new URLSearchParams(location.search);
+    const q = (ps.get("q")||"").trim();
+    const mode = (ps.get("mode")||"").trim().toLowerCase();
+    const srcMap = {google:"play", play:"play", bazaar:"bazaar", myket:"myket", fdroid:"fdroid", apkcombo:"apkcombo", msstore:"msstore"};
+    if(srcMap[mode]){
+      category = "app"; source = srcMap[mode];
+      document.querySelectorAll(".tab").forEach(x=>x.classList.toggle("on", x.dataset.cat==="app"));
+      section = (mode==="msstore"||mode==="google"||mode==="play"||mode==="bazaar"||mode==="myket"||mode==="fdroid") ? "official" : "sites";
+      renderTiles();
+    }
+    if(q){ $("q").value = q; search(false, true); }
+  }catch(e){}
+})();
 </script>
 </body>
 </html>
