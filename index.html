@@ -46,6 +46,8 @@ button:active{opacity:.75}
 .langbtn{margin-inline-start:auto}
 .toast{position:fixed;bottom:18px;left:50%;transform:translateX(-50%);background:#222;color:#fff;padding:10px 18px;border-radius:20px;font-size:13px;opacity:0;transition:opacity .3s;pointer-events:none;max-width:90%;text-align:center}
 .toast.show{opacity:.95}
+.crumb{font-size:12px;color:var(--hint);margin:2px 0 4px}
+.guideline{font-size:12px;color:var(--hint);margin:0 0 10px}
 </style>
 </head>
 <body>
@@ -60,6 +62,8 @@ button:active{opacity:.75}
   <button id="goBtn">🔍 جستجو</button>
 </div>
 
+<div class="crumb" id="crumb"></div>
+<div class="guideline" id="guideline"></div>
 <div class="tabs" id="tabs">
   <div class="tab on" data-cat="app">📱 برنامه</div>
   <div class="tab" data-cat="game">🎮 بازی</div>
@@ -96,7 +100,7 @@ button:active{opacity:.75}
 const tg = window.Telegram && window.Telegram.WebApp;
 if (tg) { tg.ready(); tg.expand(); }
 const API_BASES = location.hostname.endsWith("github.io")
-  ? ["https://9c7cd863885473.app.lhr.life", "https://miracle-olympics-brush-soldier.trycloudflare.com", "https://defeat-finds-alternative-voting.trycloudflare.com"]
+  ? ["https://0f44b0dcc473f7.app.lhr.life", "https://miracle-olympics-brush-soldier.trycloudflare.com", "https://defeat-finds-alternative-voting.trycloudflare.com"]
   : [""];
 let lang = (tg && tg.initDataUnsafe && tg.initDataUnsafe.user && tg.initDataUnsafe.user.language_code === "en") ? "en" : "fa";
 let category = "app", source = "all", page = 0, total = 0;
@@ -114,12 +118,36 @@ const ICONS = {
   spotify: '<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10" fill="#1db954"/><path d="M7 10c3.5-1 7-.8 10 .8M7.5 13c3-.8 5.8-.6 8.5.7M8 16c2.5-.6 4.8-.5 7 .6" stroke="#fff" fill="none" stroke-width="1.6"/></svg>',
   apple: '<svg viewBox="0 0 24 24" fill="#fa2c55"><path d="M12 3c1-1.5 2.5-2 4-2 0 1.7-.8 3-2 4-1.2.9-2.8 1-4 .5C9.8 4.6 10.7 3.6 12 3zm6.5 14c-.7 1.6-1.6 2.7-2.9 2.7-1 0-1.4-.6-2.6-.6-1.3 0-1.6.7-2.6.7-1.3 0-2.3-1.2-3-2.9C6.3 14.3 6.6 11 8.5 11c1 0 1.4.6 2.5.6 1 0 1.5-.7 2.7-.7 1 0 1.8.5 2.4 1.3-1.9 1.2-1.8 3.9.4 4.8z"/></svg>',
   soundcloud: '<svg viewBox="0 0 24 24" fill="#f50"><path d="M4 18V9l1.5.4V18zM8 18V7l1.5.3V18zM12 18V6l1.5.2V18zM16 18v-9c3 0 5 2 5 4.5S19 18 16 18z"/></svg>',
+  apkpure: '<svg viewBox="0 0 24 24" fill="#00bfa5"><path d="M12 2l8 5v10l-8 5-8-5V7z"/><path d="M12 7l4 2.5v5L12 17l-4-2.5v-5z" fill="#fff"/></svg>',
+  apkmirror: '<svg viewBox="0 0 24 24" fill="#ff5722"><circle cx="12" cy="12" r="9"/><path d="M8 15l4-7 4 7h-2.5L12 12l-1.5 3z" fill="#fff"/></svg>',
+  uptodown: '<svg viewBox="0 0 24 24" fill="#3f51b5"><path d="M12 3v10.6l3.6-3.6 1.4 1.4L12 16.4 7 11.4l1.4-1.4L12 13.6V3zM5 19h14v2H5z"/></svg>',
+  aptoide: '<svg viewBox="0 0 24 24" fill="#ec407a"><circle cx="12" cy="12" r="9"/><path d="M8 16l4-8 4 8h-2.4L12 12.5 10.4 16z" fill="#fff"/></svg>',
+  gameeroid: '<svg viewBox="0 0 24 24" fill="#7c4dff"><rect x="3" y="8" width="18" height="9" rx="4.5"/><circle cx="8" cy="12.5" r="1.6" fill="#fff"/><circle cx="16" cy="12.5" r="1.6" fill="#fff"/></svg>',
+  instagram: '<svg viewBox="0 0 24 24" fill="none" stroke="#e1306c" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.2" cy="6.8" r="1.2" fill="#e1306c" stroke="none"/></svg>',
+  x: '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M4 4l6.1 8.2L4.4 20h2.3l4.4-6 3.5 6H20l-6.4-8.6L19.2 4h-2.3l-4 5.5L9.7 4z"/></svg>',
+  facebook: '<svg viewBox="0 0 24 24" fill="#1877f2"><path d="M14 8h3V4h-3c-2.2 0-4 1.8-4 4v2H7v4h3v7h4v-7h3l1-4h-4z"/></svg>',
+  vimeo: '<svg viewBox="0 0 24 24" fill="#1ab7ea"><path d="M3 8l4-1 3 7 3-8h4l-4.5 11c-.6 1.4-2.6 1.6-3.5.3L6 12.5 4.5 14 3 12.5z"/></svg>',
+  samsung: '<svg viewBox="0 0 24 24" fill="#1428a0"><rect x="5" y="2" width="14" height="20" rx="3"/><circle cx="12" cy="18" r="1.4" fill="#fff"/></svg>',
+  huawei: '<svg viewBox="0 0 24 24" fill="#cf0a2c"><path d="M12 3c1 3 1 6 0 9-1-3-1-6 0-9zm-5 2c2 2 3.5 4.5 4 7-2.5-.5-4.5-2-5.5-4.5C5 6 5.5 4.5 7 5zm10 0c1.5-.5 2 1 1.5 2.5C17.5 10 15.5 11.5 13 12c.5-2.5 2-5 4-7zM6 13c2.5 0 4.5 1 6 3-2.5.5-5 0-6.5-1.5C4.5 13.5 5 13 6 13zm12 0c1 0 1.5.5.5 1.5C17 16 14.5 16.5 12 16c1.5-2 3.5-3 6-3z"/></svg>',
+  amazon: '<svg viewBox="0 0 24 24" fill="#ff9900"><path d="M4 17c5 3 11 3 16-1l-1-1.5C14.5 18 9.5 18 5 15.5z"/><path d="M18.5 12l2.5.5-1 2.5z"/><rect x="7" y="5" width="10" height="7" rx="1.5" fill="#232f3e"/></svg>',
+  bandcamp: '<svg viewBox="0 0 24 24" fill="#1da0c3"><path d="M4 7h9l-3 10H4zM14 7h6l-3 10h-4z"/></svg>',
+  jamendo: '<svg viewBox="0 0 24 24" fill="#ff6d00"><circle cx="12" cy="12" r="9"/><path d="M10 8l6 4-6 4z" fill="#fff"/></svg>',
+  fma: '<svg viewBox="0 0 24 24" fill="#6a1b9a"><path d="M9 18V6l10-2v11"/><circle cx="6.5" cy="18" r="2.5"/><circle cx="16.5" cy="15" r="2.5"/></svg>',
+  archiveaudio: '<svg viewBox="0 0 24 24" fill="#5d4037"><path d="M4 20h16v2H4zM6 20V9m4 11V9m4 11V9m4 11V9M3 9l9-6 9 6z"/></svg>',
+  musopen: '<svg viewBox="0 0 24 24" fill="#283593"><path d="M12 3a5 5 0 0 1 5 5c0 4-3 6-3 9h-4c0-3-3-5-3-9a5 5 0 0 1 5-5z"/><path d="M9 20h6" stroke="#fff"/></svg>',
+  audiomack: '<svg viewBox="0 0 24 24" fill="#ff9800"><path d="M4 14v-4h3l5-4v12l-5-4zM15 9a5 5 0 0 1 0 6M17.5 6.5a9 9 0 0 1 0 11" stroke="#ff9800" fill="none" stroke-width="1.8"/></svg>',
+  pexels: '<svg viewBox="0 0 24 24" fill="#05a081"><path d="M7 4h6a5 5 0 0 1 0 10H9v6H7z"/></svg>',
+  pixabay: '<svg viewBox="0 0 24 24" fill="#2ec66d"><circle cx="12" cy="12" r="9"/><path d="M10 8l6 4-6 4z" fill="#fff"/></svg>',
+  mixkit: '<svg viewBox="0 0 24 24" fill="#e91e63"><rect x="3" y="6" width="18" height="12" rx="3"/><path d="M10 9.5l5 2.5-5 2.5z" fill="#fff"/></svg>',
+  commons: '<svg viewBox="0 0 24 24" fill="#339966"><circle cx="12" cy="12" r="9"/><path d="M7 9h7a3 3 0 0 1 0 6H9v4H7z" fill="#fff"/></svg>',
+  ted: '<svg viewBox="0 0 24 24" fill="#e62b1e"><rect x="3" y="7" width="18" height="10" rx="2"/><path d="M10 9.5l5 2.5-5 2.5z" fill="#fff"/></svg>',
+  web: '<svg viewBox="0 0 24 24" fill="#607d8b"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3 3 3 15 0 18M12 3c-3 3-3 15 0 18" stroke="#fff" fill="none"/></svg>',
   generic: '<svg viewBox="0 0 24 24" fill="#888"><rect x="4" y="4" width="16" height="16" rx="4"/></svg>'
 };
 
 const SECTIONS = {
   app: [
-    ["official","فروشگاه‌های رسمی",[["play","Google Play"],["msstore","Microsoft Store"],["bazaar","کافه‌بازار"],["myket","مایکت"],["fdroid","F-Droid"]]],
+    ["official","فروشگاه‌های رسمی",[["play","Google Play"],["msstore","Microsoft Store"],["bazaar","کافه‌بازار"],["myket","مایکت"],["fdroid","F-Droid"],["samsung","Samsung"],["huawei","Huawei"],["amazon","Amazon"]]],
     ["sites","سایت‌های دانلود اندروید",[["apkcombo","APKCombo"],["apkpure","APKPure"],["apkmirror","APKMirror"],["uptodown","Uptodown"],["aptoide","Aptoide"],["farsroid","فارسروید"]]],
     ["general","جستجوی عمومی",[["all","همه منابع"]]]
   ],
@@ -128,14 +156,14 @@ const SECTIONS = {
     ["sites","سایت‌های دانلود اندروید",[["apkcombo","APKCombo"],["gameeroid","GameeRoid"],["apkpure","APKPure"],["farsroid","فارسروید"]]],
     ["general","جستجوی عمومی",[["all","همه منابع"]]]
   ],
-  song: [["media","رسانه",[["youtube","YouTube"],["spotify","Spotify"],["apple","Apple Music"],["soundcloud","SoundCloud"]]]],
-  video: [["media","رسانه",[["youtube","YouTube"]]]]
+  song: [["media","رسانه",[["youtube","YouTube"],["spotify","Spotify"],["apple","Apple Music"],["soundcloud","SoundCloud"],["bandcamp","Bandcamp"],["jamendo","Jamendo"],["fma","Free Music Archive"],["archiveaudio","Internet Archive"],["musopen","Musopen"],["audiomack","Audiomack"]]]],
+  video: [["media","رسانه",[["youtube","YouTube"],["instagram","Instagram"],["x","X"],["vimeo","Vimeo"],["facebook","Facebook"],["pexels","Pexels"],["pixabay","Pixabay"],["mixkit","Mixkit"],["commons","Wikimedia Commons"],["ted","TED Talks"]]]]
 };
 let section = "official";
 
 const T = {
-  fa: {title:"دانلودر ری‌زن", sub:"برنامه، بازی، آهنگ و ویدیو", q:"نام برنامه، بازی، آهنگ یا ویدیو…", go:"🔍 جستجو", more:"⬇️ نتایج بیشتر", dl:"📥 دانلود", page:"🌐 صفحه سایت", sim:"🔀 مشابه", loading:"در حال جستجو…", none:"نتیجه‌ای پیدا نشد؛ عبارت دیگری را امتحان کن.", err:"خطا در ارتباط با ربات؛ دوباره تلاش کن.", retry:"تلاش دوباره", queued:"✅ در صف دانلود قرار گرفت؛ فایل در چت ربات ارسال می‌شود.", needtg:"برای دانلود، مینی‌اپ را از داخل تلگرام باز کن.", linkph:"لینک مستقیم (یوتیوب، اینستاگرام، ایکس…)", linkbtn:"📥 دانلود لینک"},
-  en: {title:"RayZen Downloader", sub:"Apps, games, songs & videos", q:"App, game, song or video name…", go:"🔍 Search", more:"⬇️ More results", dl:"📥 Download", page:"🌐 Site page", sim:"🔀 Similar", loading:"Searching…", none:"No results; try another phrase.", err:"Could not reach the bot; retry.", retry:"Retry", queued:"✅ Queued; the file will arrive in the bot chat.", needtg:"Open the mini-app inside Telegram to download.", linkph:"Direct link (YouTube, Instagram, X…)", linkbtn:"📥 Download link"}
+  fa: {title:"دانلودر ری‌زن", sub:"برنامه، بازی، آهنگ و ویدیو", q:"نام برنامه، بازی، آهنگ یا ویدیو…", go:"🔍 جستجو", more:"⬇️ نتایج بیشتر", dl:"📥 دانلود", page:"🌐 صفحه سایت", sim:"🔀 مشابه", loading:"در حال جستجو…", none:"نتیجه‌ای پیدا نشد؛ عبارت دیگری را امتحان کن.", err:"خطا در ارتباط با ربات؛ دوباره تلاش کن.", retry:"تلاش دوباره", queued:"✅ در صف دانلود قرار گرفت؛ فایل در چت ربات ارسال می‌شود.", card:"📱 کارت برنامه در چت ربات باز شد؛ از آنجا دانلود کن.", quality:"🎬 کیفیت را در چت ربات انتخاب کن.", searched:"🔎 نتایج در چت ربات ارسال شد.", sent:"✅ فایل ارسال شد.", external:"ℹ️ این منبع جستجوی مستقیم داخل ربات ندارد؛ از صفحهٔ سایتش دانلود کن.", needtg:"برای دانلود، مینی‌اپ را از داخل تلگرام باز کن.", linkph:"لینک مستقیم (یوتیوب، اینستاگرام، ایکس…)", linkbtn:"📥 دانلود لینک"},
+  en: {title:"RayZen Downloader", sub:"Apps, games, songs & videos", q:"App, game, song or video name…", go:"🔍 Search", more:"⬇️ More results", dl:"📥 Download", page:"🌐 Site page", sim:"🔀 Similar", loading:"Searching…", none:"No results; try another phrase.", err:"Could not reach the bot; retry.", retry:"Retry", queued:"✅ Queued; the file will arrive in the bot chat.", card:"📱 The app card opened in the bot chat; download from there.", quality:"🎬 Choose the quality in the bot chat.", searched:"🔎 Results were sent to the bot chat.", sent:"✅ File sent.", external:"ℹ️ This source has no in-bot search; download from its site page.", needtg:"Open the mini-app inside Telegram to download.", linkph:"Direct link (YouTube, Instagram, X…)", linkbtn:"📥 Download link"}
 };
 
 function $(id){return document.getElementById(id)}
@@ -151,6 +179,20 @@ function applyLang(){
   $("linkInput").placeholder=t.linkph; $("linkBtn").textContent=t.linkbtn;
   $("langBtn").textContent = lang==="fa"?"EN":"FA";
   renderTiles();
+}
+const CAT_LABEL = {app:"برنامه‌ها", game:"بازی‌ها", song:"آهنگ", video:"ویدیو"};
+const GUIDE = {
+  app:"منبع را انتخاب کن، نام برنامه را بنویس و از لیست شماره‌دار انتخاب کن.",
+  game:"منبع را انتخاب کن، نام بازی را بنویس و از لیست شماره‌دار انتخاب کن.",
+  song:"نام آهنگ یا خواننده را بنویس؛ MP3 در چت ربات ارسال می‌شود.",
+  video:"نام ویدیو را بنویس یا لینکش را بچسبان؛ کیفیت در چت ربات انتخاب می‌شود."
+};
+function renderCrumb(){
+  const secs = SECTIONS[category]||[];
+  const sec = secs.find(([k])=>k===section);
+  const src = sec ? (sec[2].find(([k])=>k===source)||[])[1] : "";
+  $("crumb").textContent = "📍 خانه ← " + (CAT_LABEL[category]||"") + (sec?(" ← "+sec[1]):"") + (src?(" ← "+src):"");
+  $("guideline").textContent = "💡 " + (GUIDE[category]||"");
 }
 function renderTiles(){
   const secs = SECTIONS[category]||[];
@@ -173,6 +215,7 @@ function renderTiles(){
     d.onclick=()=>{source=key;renderTiles();};
     wrap.appendChild(d);
   });
+  renderCrumb();
 }
 document.querySelectorAll(".tab").forEach(tab=>{
   tab.onclick=()=>{
@@ -188,7 +231,8 @@ async function api(path, body){
     try{
       const ctl = new AbortController();
       const timer = setTimeout(()=>ctl.abort(), 25000);
-      const r = await fetch(base+path, {method:"POST", headers:{"Content-Type":"application/json"}, body:JSON.stringify(body), signal:ctl.signal});
+      const payload = Object.assign({}, body, {initData: tg ? tg.initData : ""});
+      const r = await fetch(base+path, {method:"POST", headers:{"Content-Type":"application/json"}, body:JSON.stringify(payload), signal:ctl.signal});
       clearTimeout(timer);
       if(!r.ok) throw new Error("http "+r.status);
       return r.json();
@@ -200,7 +244,12 @@ async function sendAction(payload){
   if(!tg || !tg.initData){ toast(T[lang].needtg); return false; }
   try{
     const r = await api("/api/action", {initData: tg.initData, payload});
-    if(r.ok){ toast(T[lang].queued); return true; }
+    const st = r.status || (r.ok ? "queued" : "");
+    if(st==="queued"){ toast(T[lang].queued); return true; }
+    if(st==="sent"){ toast(T[lang].sent); return true; }
+    if(st==="card"){ toast(T[lang].card); return true; }
+    if(st==="choose_quality"){ toast(T[lang].quality); return true; }
+    if(st==="searched"){ toast(T[lang].searched); return true; }
     toast(T[lang].err); return false;
   }catch(e){ toast(T[lang].err); return false; }
 }
@@ -215,8 +264,11 @@ function cardApp(it, n){
     <div style="flex:1;min-width:0"><h3>${esc(it.title)}</h3>
     <div class="meta">${esc(it.developer||"")}${it.developer?"<br>":""}${esc(meta)}</div>
     ${it.description?`<div class="desc">${esc(it.description)}</div>`:""}
+    ${it.searchPageOnly?`<div class="desc">${T[lang].external}</div>`:""}
     <div class="actions">
-      ${isMs?`<a href="${esc(it.pageUrl)}" target="_blank">${T[lang].page}</a>`
+      ${isMs?`<button onclick="dlMs('${esc(it.package)}','${esc(it.title)}')">${T[lang].dl}</button>
+              <a class="ghost" href="${esc(it.pageUrl)}" target="_blank">${T[lang].page}</a>`
+        : it.searchPageOnly?`<a href="${esc(it.pageUrl)}" target="_blank">${T[lang].page}</a>`
             :`<button onclick="dlApp('${esc(it.package)}')">${T[lang].dl}</button>
               <button class="ghost" onclick="simApp('${esc(it.package)}')">${T[lang].sim}</button>
               <a class="ghost" href="${esc(it.pageUrl)}" target="_blank">${T[lang].page}</a>`}
@@ -229,13 +281,14 @@ function cardMedia(it, n){
     <div style="flex:1;min-width:0"><h3>${esc(it.title)}</h3>
     <div class="meta">${esc(it.channel||"")}${it.duration?" · "+fmtDur(it.duration):""}</div>
     <div class="actions">
-      <button onclick="dlMedia('${esc(it.videoId)}','${it.kind}')">${T[lang].dl}</button>
+      <button onclick="dlMedia('${esc(it.videoId)}','${it.kind}','${esc(it.url)}')">${T[lang].dl}</button>
       <a class="ghost" href="${esc(it.url)}" target="_blank">${T[lang].page}</a>
     </div></div></div>`;
 }
 window.dlApp = pkg => sendAction({action:"apk", package:pkg, source:(source==="all"?"":source)});
+window.dlMs = (id,title) => sendAction({action:"msstore", productId:id, title:title});
 window.simApp = pkg => sendAction({action:"similar", package:pkg});
-window.dlMedia = (id,kind) => sendAction(kind==="song" ? {action:"song", videoId:id} : {action:"video", videoId:id});
+window.dlMedia = (id,kind,url) => sendAction(kind==="song" ? {action:"song", videoId:id} : (id ? {action:"video", videoId:id} : {action:"video", url:url}));
 
 async function search(append){
   const q = $("q").value.trim();
@@ -244,18 +297,22 @@ async function search(append){
   $("moreBtn").style.display="none";
   try{
     let data;
+    const MEDIA_AUDIO=["bandcamp","jamendo","fma","archiveaudio","musopen","audiomack"];
+    const MEDIA_VIDEO=["pexels","pixabay","mixkit","commons","ted"];
     if(category==="song"){
       if(source==="youtube") data = await api("/api/music", {query:q});
-      else { await sendAction({action:"search", mode:source==="apple"?"apple_search":source+"_search", query:q}); $("results").innerHTML=""; return; }
+      else if(MEDIA_AUDIO.includes(source)) data = await api("/api/apps", {query:q, source:source, category:"song", page:page});
+      else { await sendAction({action:"search", mode:source, query:q}); $("results").innerHTML=""; return; }
     } else if(category==="video"){
-      data = await api("/api/video", {query:q});
+      if(MEDIA_VIDEO.includes(source)) data = await api("/api/apps", {query:q, source:source, category:"video", page:page});
+      else data = await api("/api/video", {query:q, source:source});
     } else {
       data = await api("/api/apps", {query:q, source:source, category:category, page:page});
     }
     const items = data.results||[];
     total = data.total||items.length;
     const base = append ? page*10 : 0;
-    const html = items.map((it,i) => (it.kind==="song"||it.kind==="video") ? cardMedia(it, base+i+1) : cardApp(it, base+i+1)).join("");
+    const html = items.map((it,i) => it.kind==="media" ? cardMedia({title:it.title, thumb:"", channel:it.source, duration:0, videoId:"", kind:"video", url:it.pageUrl}, base+i+1) : ((it.kind==="song"||it.kind==="video") ? cardMedia(it, base+i+1) : cardApp(it, base+i+1))).join("");
     if(append) $("results").insertAdjacentHTML("beforeend", html);
     else $("results").innerHTML = html || `<div class="state">${T[lang].none}</div>`;
     $("moreBtn").style.display = (category==="app"||category==="game") && (page+1)*10 < total ? "block" : "none";
